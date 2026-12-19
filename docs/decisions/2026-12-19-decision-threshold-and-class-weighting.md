@@ -53,8 +53,8 @@ uses training projects only; the held-out results agree with that choice.
   a brand-new repository. That is usable as a "look here first" list, not as an automatic quarantine.
 - The threshold is per held-out project and is stored in `outputs/lopo_tuning.json`
   (`tuned_threshold_per_project`) so the warm-start experiment can reuse it without leakage.
-- The cold-start threshold should not be reused once the repository has its own labels: see the
-  warm-start ADR for the measured effect.
+- Once a repository has its own labels the best threshold depends on whether F1 is pooled or per
+  project: see the warm-start ADR for the measured effect.
 - `tests/test_generalisation.py::test_run_lopo_with_threshold_tuning_never_trains_on_held_out_rows`
   asserts that none of the 4 fits per held-out project (3 inner + 1 outer) ever sees its rows.
 

@@ -1,4 +1,4 @@
-# ADR: Warm-start on each repository's own labelled history; switch threshold policy once it has labels
+# ADR: Warm-start on each repository's own labelled history
 
 - **Status:** Accepted
 - **Date:** 2026-12-19
@@ -49,21 +49,26 @@ Reference: 10-fold CV on known projects (001) F1 0.709, PR-AUC 0.776.
   Labelling just 5% of a repository's tests raises pooled F1 from 0.04 to 0.41 and PR-AUC from 0.10 to
   0.48; at 40% the model reaches F1 0.64, about 90% of the known-project figure. This supports the 001
   claim, now with numbers.
-- **Threshold policy depends on whether the repository has labels.** With no labels use the nested
-  cold-start threshold (F1 0.214 vs 0.042). Once the repository contributes labelled tests, the
-  cold-start threshold (median 0.20) is too low: it trades precision 0.78 -> 0.29 for recall, and F1 at
-  0.5 is higher at every k > 0 (0.405 vs 0.385 at 5%, 0.641 vs 0.499 at 40%). So: 0.5 once labels
-  exist, re-tuned by cross-validation on the repository's own labels when there are enough of them.
+- **Threshold: no single global value is right once a repository has labels.** With no labels use the
+  nested cold-start threshold (pooled F1 0.214 vs 0.042). With labels, the two views disagree:
+  pooled F1 is higher at 0.5 for every k > 0 (0.405 vs 0.385 at 5%, 0.641 vs 0.499 at 40%) because
+  the projects with many flaky tests get high-precision flags (precision ~0.8 vs ~0.3), but the median
+  per-project F1 is higher with the lower cold-start threshold at every k (18 projects with at least
+  5 flaky tests: 0.317 vs 0.265 at 20%), because the forest rarely scores a small project's flaky tests
+  above 0.5. Decision: tune the threshold per repository on its own labels once it has enough of them
+  (future work); until then use the cold-start threshold, which serves the typical project better.
 
 ## Consequences and honest limits
 
 - **The gain is concentrated.** Pooled F1 is driven by projects with many flaky tests (spring-boot 168,
-  hbase 146, alluxio 116; the top three hold 44% of all flaky tests). The median per-project F1 at 0.5
-  is 0.00 at 5%, 0.17 at 20% and 0.18 at 40%; 8 of 25 projects reach F1 ≥ 0.5 at 40%. The 6 projects
+  hbase 146, alluxio 116; the top three hold 44% of all flaky tests). Per project (each project one
+  vote), the median F1 for the 18 projects with at least 5 flaky tests is 0.32 at 20% labelled and
+  0.36 at 40% (cold-start threshold), not the pooled 0.59-0.64. Full table with interquartile ranges in
+  `docs/evidence/ml/EVIDENCE.md`. The 6 projects
   with only 1-2 flaky tests stay at F1 0 at every k (a project's single flaky test is always in the
   evaluation set, so the model never sees one from that project).
-- The "0.5 once labels exist" rule was read off this experiment, not chosen in advance, so treat it as
-  a hypothesis to confirm on new data. A per-repository nested threshold is future work.
+- The threshold comparison was read off this experiment, not chosen in advance, so treat it as a
+  hypothesis to confirm on new data.
 - Operationally, FlakeGuard needs a labelling loop: rerun-confirmed or developer-confirmed flaky
   failures feed back as labels. The dashboard's Generalisation tab shows the curve so a team can see
   what to expect.

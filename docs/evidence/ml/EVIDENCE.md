@@ -82,13 +82,50 @@ was not re-committed.
 In the chart, "001 model" = the 001 forest at threshold 0.5; "002 model" = the same forest with each
 project's cold-start nested threshold. Their predictions are identical; only the threshold differs.
 
-- Warm start helps a lot in pooled terms: 5% of a project's labels gives F1 0.41 (from 0.04); 40% gives
-  0.64, ~90% of the known-project CV figure (0.709).
-- Honest limits: the gain is concentrated in projects with many flaky tests (top three hold 44% of
-  them); median per-project F1 stays low (0.18 at 40%); 8 of 25 projects with flaky tests reach
-  F1 ≥ 0.5 at 40%; the 6 projects with 1-2 flaky tests stay at 0.
-- Once a project has labels, the cold-start threshold is too low (precision falls to ~0.3); 0.5 wins
-  at every k > 0.
+**Pooled vs per-project: both figures, and why they differ.** The pooled F1 above treats the 27
+held-out evaluation sets as one big set, so it is weighted by flaky tests. Those are very unevenly
+spread: spring-boot (168), hbase (146) and alluxio (116) hold 44% of all 968 flaky tests, and the
+model does well on exactly these projects (F1 0.84, 0.68 and 0.99 at k = 40%). The per-project figure
+gives each project one vote, so the many projects with few flaky tests pull it down.
+
+Scoreable projects: 2 projects have no flaky test at all (excluded: F1 undefined) and 7 have only
+1-4 (Achilles, assertj-core, hadoop, handlebars.java, ninja, oryx, zxing). With at most 2-3 flaky
+tests in a project's evaluation set, its F1 can only be 0, 0.5, 0.67 or 1 and mostly says nothing; the
+6 projects with 1-2 flaky tests score 0 at every k because their one flaky test is always in the
+evaluation set and the model never sees one from that project. So the table reports the 25 projects
+with any flaky test and, separately, the **18 projects with at least 5 flaky tests**.
+
+Per-project F1 (mean over 5 seeds), median [interquartile range], and projects reaching F1 ≥ 0.25:
+
+| Own labelled tests | Threshold 0.5: all 25 | Threshold 0.5: 18 scoreable | ≥ 0.25 (of 18) | Cold-start threshold: all 25 | Cold-start threshold: 18 scoreable | ≥ 0.25 (of 18) |
+|---|---|---|---|---|---|---|
+| 0% | 0.000 [0.000-0.000] | 0.000 [0.000-0.000] | 1 | 0.044 [0.000-0.344] | 0.156 [0.044-0.393] | 7 |
+| 5% | 0.000 [0.000-0.136] | 0.046 [0.000-0.243] | 5 | 0.113 [0.000-0.382] | 0.252 [0.106-0.449] | 9 |
+| 10% | 0.017 [0.000-0.316] | 0.140 [0.013-0.541] | 7 | 0.152 [0.000-0.433] | 0.247 [0.143-0.461] | 9 |
+| 20% | 0.171 [0.000-0.578] | 0.265 [0.056-0.673] | 9 | 0.216 [0.019-0.404] | 0.317 [0.170-0.456] | 10 |
+| 40% | 0.177 [0.000-0.682] | 0.351 [0.161-0.757] | 10 | 0.233 [0.042-0.480] | 0.359 [0.228-0.489] | 12 |
+
+What this means:
+- Warm start clearly helps on both views: the per-project median for the 18 scoreable projects rises
+  from 0.00-0.16 (cold) to 0.27-0.32 at 20% labelled.
+- The threshold verdict depends on the view. Pooled, 0.5 wins at every k > 0 (large projects with many
+  flaky tests get high-precision flags). Per project, the lower cold-start threshold gives the higher
+  median at every k, because in small projects the forest rarely scores a flaky test above 0.5. No
+  single global threshold is best for both; the right fix is a per-repository threshold tuned on that
+  repository's own labels once it has some (future work, see the warm-start ADR).
+- The pooled figure should not be quoted alone: "F1 0.59 at 20% labelled" is true for flaky tests
+  overall but a typical project sees about 0.27-0.32.
+
+**NFR-2** (F1 ≥ 0.25 with ≤ 20% of a project labelled, `docs/design/requirements.md`):
+
+| k | Pooled F1 (0.5) | Median per-project F1, 18 scoreable (best threshold) | Verdict |
+|---|---|---|---|
+| 0% | 0.042 (0.214 nested) | 0.156 | **Not met** |
+| 5% | 0.405 | 0.252 (cold-start threshold) | Met pooled; per-project borderline |
+| 10% | 0.493 | 0.247 (cold-start threshold) | Met pooled; per-project just missed |
+| 20% | 0.588 | 0.317 (cold-start threshold) / 0.265 (0.5) | **Met** on both views |
+Across all 25 projects including those with 1-4 flaky tests, the per-project median never reaches 0.25
+(best 0.216 at 20%).
 
 **4. Tests.** 14 leakage/correctness tests pass (`tests/test_generalisation.py`), including:
 held-out project rows never appear in any of the 4 fits per LOPO fold (3 inner + 1 outer); warm-start
