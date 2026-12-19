@@ -206,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, help="output JSON (default outputs/triage_local.json)")
     p.add_argument("--allow-remote", action="store_true", help="required for --backend anthropic")
     p.add_argument("--show-prompt", action="store_true", help="print the redacted prompt and exit (no model call)")
+    p.add_argument("--show-system", action="store_true", help="with --show-prompt, also print the system prompt")
     args = p.parse_args(argv)
     paths = args.files or sorted(EXAMPLES.glob("*.java"))
 
@@ -213,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
         for path in paths:
             red = redact(path.read_text())
             prompt = build_prompt(path.name, red.text)
+            if args.show_system:
+                print(f"=== system prompt ===\n{prompt.system}\n")
             print(f"=== prompt for {path.name} (redacted: {red.summary()}) ===\n{prompt.user}\n")
         return 0
 
