@@ -1,0 +1,10 @@
+$ git log --oneline
+6c921aa docs: rewrite README as project documentation
+23ad2e9 fix: update script paths after moving out of prototype/
+74d7c14 docs: correct dataset licence to CC BY 4.0
+7a1df8a docs: add MIT licence
+fe25c14 ci: run pytest on push and pull request
+9fee424 test: add smoke tests for loaders and result schemas
+c7be9c0 build: pin requirements to exact versions
+3a26ce9 chore: add .gitignore
+f82ac2b Import FlakeGuard prototype from IOT6000U 001 (Nov 2026)
