@@ -128,3 +128,18 @@ with tab_value:
     m3.metric("Developer hours returned per year", f"{hours:,.0f}")
     st.caption(f"Saving = recall ({recall:.0%}) × (developer time + CI reruns) − 15 min review per false alarm "
                f"(precision {precision:.0%}). Excludes harder-to-price benefits: trust in CI, faster releases, lower carbon from fewer reruns.")
+
+st.divider()
+with st.expander("CI history features (synthetic sample, pseudonymised at ingestion)"):
+    ci_path = OUT / "ci_features.csv"
+    if ci_path.exists():
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+        from ingest_ci import dashboard_view  # allow-list: per-test columns only
+
+        st.dataframe(dashboard_view(pd.read_csv(ci_path)), hide_index=True, width="stretch")
+        st.caption("One row per test, never per developer. Names, emails and usernames are replaced by keyed "
+                   "pseudonyms when CI history is ingested and are not used as features, so they cannot "
+                   "appear here (src/ingest_ci.py). The data in data/sample_ci/ is synthetic.")
+    else:
+        st.caption("Run `python src/ingest_ci.py` to derive features from CI history.")

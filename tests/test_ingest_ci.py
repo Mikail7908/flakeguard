@@ -139,3 +139,16 @@ def test_meta_records_key_fingerprint_not_key(run):
     out, meta = run
     saved = json.loads((out / "ci_ingest_meta.json").read_text())
     assert saved["key_id"] == Pseudonymiser(KEY).key_id and KEY.hex() not in json.dumps(saved)
+
+
+def test_rendered_dashboard_shows_no_identity():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(SAMPLE.parents[1] / "app.py"), default_timeout=120).run()
+    assert not at.exception
+    section = [e for e in at.expander if e.label.startswith("CI history")][0]
+    shown = section.dataframe[0].value
+    assert list(shown.columns) == ingest_ci.FEATURE_COLUMNS
+    page = shown.to_csv(index=False) + " ".join(m.value for m in at.markdown) + \
+        " ".join(c.value for c in at.caption)
+    assert leaks(page, identities()) == []
