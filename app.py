@@ -26,7 +26,15 @@ def load():
     return pred, metrics, baseline, triage
 
 
+@st.cache_data
+def load_generalisation():
+    """002 cross-project results; empty dicts if the experiments have not been run."""
+    read = lambda name: json.loads((OUT / name).read_text()) if (OUT / name).exists() else {}
+    return read("warm_start.json"), read("lopo_tuning.json")
+
+
 pred, metrics, baseline, triage = load()
+warm, tuning = load_generalisation()
 rf_cv = metrics["Random forest (FlakeGuard)"]["cv"]
 
 st.title("🧪 FlakeGuard")
@@ -40,8 +48,9 @@ c3.metric("F1 score", f"{rf_cv['f1']:.2f}")
 c4.metric("Reruns needed to match", f"{baseline['reruns_needed_to_match_flakeguard']:,}",
           help="Full-suite reruns a rerun-based approach needs to find as many flaky tests")
 
-tab_risk, tab_why, tab_rerun, tab_ai, tab_value = st.tabs(
-    ["🎯 Risky tests", "🔍 Why flagged?", "⚖️ Rerun vs predict", "🤖 AI root-cause triage", "💷 Business value"])
+tab_risk, tab_why, tab_rerun, tab_gen, tab_ai, tab_value = st.tabs(
+    ["🎯 Risky tests", "🔍 Why flagged?", "⚖️ Rerun vs predict", "🧭 Generalisation",
+     "🤖 AI root-cause triage", "💷 Business value"])
 
 with tab_risk:
     projects = sorted(pred.project.unique(), key=lambda p: -pred.loc[pred.project == p, "label"].sum())
@@ -82,7 +91,51 @@ with tab_rerun:
         f"yet FlakeGuard still flags **{baseline['flakeguard_recall_on_never_failed']:.0%}** of them.\n"
         f"* Matching FlakeGuard's recall by rerunning would take about **{baseline['cpu_hours_needed_to_match_flakeguard']:,} CPU-hours**.")
     st.info("Caveat: these figures are for projects the model has seen. On a brand-new repository with no history, "
-            "accuracy drops sharply, so FlakeGuard is trained on each organisation's own CI history.")
+            "accuracy drops sharply; the Generalisation tab measures how much of a repo's own history fixes that.")
+
+with tab_gen:
+    st.subheader("Does FlakeGuard work on a repository it has never seen?")
+    if not warm:
+        st.warning("No generalisation results yet. Run `python src/lopo_tuning.py` then `python src/warm_start.py`.")
+    else:
+        labels = list(warm["configs"])
+        label = st.radio("Model", labels, index=0, horizontal=True,
+                         help="001 model = random forest exactly as in assessment 001 (threshold 0.5). "
+                              "002 model = same forest, threshold tuned per project on the other projects "
+                              "(see table below).")
+        by_k = list(warm["configs"][label]["by_k"].values())
+        k0, kmax = by_k[0], by_k[-1]
+        a, b, c = st.columns(3)
+        a.metric("F1 on a brand-new repo (k = 0%)", f"{k0['f1_mean']:.2f}")
+        b.metric(f"F1 after labelling {kmax['k']:.0%} of its tests", f"{kmax['f1_mean']:.2f}",
+                 delta=f"{kmax['f1_mean'] - k0['f1_mean']:+.2f}")
+        c.metric("Known projects (001, 10-fold CV)", f"{rf_cv['f1']:.2f}",
+                 help="Upper reference: tests from the same project in training and test")
+        st.image(str(OUT / "warm_start.png"), use_container_width=True)
+        table = pd.DataFrame([{
+            "Own tests used for training": f"{s['k']:.0%}",
+            "F1": f"{s['f1_mean']:.3f} ± {s['f1_sd']:.3f}",
+            "Precision": f"{s['precision_mean']:.3f}",
+            "Recall": f"{s['recall_mean']:.3f}",
+            "PR-AUC": f"{s['pr_auc_mean']:.3f}",
+            "Median per-project F1": f"{s['per_project_f1_median']:.3f}",
+        } for s in by_k])
+        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.caption(f"Each project in turn is held out; the model trains on the other projects plus k% of that "
+                   f"project's labelled tests and is scored on a fixed 60% it never saw. "
+                   f"{len(warm['seeds'])} random seeds; ± is the seed-to-seed standard deviation.")
+        if tuning:
+            st.markdown("**What else was tried on unseen projects (leave-one-project-out, no warm start)**")
+            rows = [{"Configuration": n,
+                     "F1 @ 0.5": round(cfg["lopo_threshold_0.5"]["f1"], 3),
+                     "F1 @ tuned threshold": round(cfg["lopo_threshold_tuned"]["f1"], 3),
+                     "PR-AUC": round(cfg["lopo_threshold_0.5"]["pr_auc"], 3),
+                     "Inner-validation F1": round(cfg["inner_validation_f1_mean"], 3)}
+                    for n, cfg in tuning["configs"].items()]
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.caption("Tuned threshold = chosen per held-out project from the precision-recall curve of "
+                       "out-of-fold predictions on the other projects only, so no held-out label is used. "
+                       f"Selected on inner validation: {tuning['selected']['config']}.")
 
 with tab_ai:
     st.subheader("Generative AI: explain the likely root cause")
