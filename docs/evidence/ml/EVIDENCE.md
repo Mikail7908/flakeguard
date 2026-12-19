@@ -9,7 +9,7 @@ from each organisation's own CI history.
 
 Every PNG terminal screenshot is rendered by `tools/terminal_png.py` from the `.txt` file next to it,
 which is the captured stdout/stderr of the real run (local checkout paths shortened to `<repo>`).
-Machine: Apple M2, 8 GB RAM, Python 3.11, scikit-learn 1.9.1. Data: FlakeFlagger (Zenodo 4450723, CC BY 4.0).
+Machine: Apple M2, 8 GB RAM. Experiments ran on Python 3.11 with scikit-learn 1.9.1 (before main pinned 1.10.0); the 001 numbers reproduced exactly on that version. Data: FlakeFlagger (Zenodo 4450723, CC BY 4.0).
 
 ## Commands (run from the repo root)
 
@@ -23,6 +23,9 @@ python lopo_tuning.py      # 2. threshold / weighting / normalisation  (took 32 
 python warm_start.py       # 3. warm start, 5 seeds x 5 k x 27 projects (took 2 h 58 min here, machine shared with other jobs)
 cd .. && python -m pytest -v   # 4. leakage tests
 streamlit run app.py           # 5. Generalisation tab
+# screenshot (dev-only: pip install playwright; uses the installed Google Chrome)
+streamlit run app.py --server.headless true --server.port 8599 &
+python tools/screenshot_tab.py "Generalisation" docs/evidence/ml/05_dashboard_generalisation.png
 ```
 
 ## Files
@@ -127,7 +130,7 @@ What this means:
 Across all 25 projects including those with 1-4 flaky tests, the per-project median never reaches 0.25
 (best 0.216 at 20%).
 
-**4. Tests.** 14 leakage/correctness tests pass (`tests/test_generalisation.py`), including:
+**4. Tests.** Full suite: 19 passed with the pinned `requirements-dev.txt` (Python 3.13, scikit-learn 1.10.0), as CI runs it. 14 of them are the new leakage/correctness tests (`tests/test_generalisation.py`), including:
 held-out project rows never appear in any of the 4 fits per LOPO fold (3 inner + 1 outer); warm-start
 evaluation rows never trained on; evaluation set fixed across k; nested, stratified samples;
 normalisation of one project never changes another's values. Plus a Streamlit AppTest for the tab.

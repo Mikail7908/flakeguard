@@ -114,13 +114,16 @@ with tab_gen:
         st.image(str(OUT / "warm_start.png"), use_container_width=True)
         table = pd.DataFrame([{
             "Own tests used for training": f"{s['k']:.0%}",
-            "F1": f"{s['f1_mean']:.3f} ± {s['f1_sd']:.3f}",
+            "Pooled F1": f"{s['f1_mean']:.3f} ± {s['f1_sd']:.3f}",
             "Precision": f"{s['precision_mean']:.3f}",
             "Recall": f"{s['recall_mean']:.3f}",
             "PR-AUC": f"{s['pr_auc_mean']:.3f}",
             "Median per-project F1": f"{s['per_project_f1_median']:.3f}",
         } for s in by_k])
         st.dataframe(table, hide_index=True, use_container_width=True)
+        st.info("Read both columns. Pooled F1 counts every flaky test once, so three large projects holding 44% "
+                "of all flaky tests dominate it. Median per-project F1 gives each project one vote and is what a "
+                "typical repository sees; projects with fewer than 5 flaky tests cannot be scored meaningfully.")
         st.caption(f"Each project in turn is held out; the model trains on the other projects plus k% of that "
                    f"project's labelled tests and is scored on a fixed 60% it never saw. "
                    f"{len(warm['seeds'])} random seeds; ± is the seed-to-seed standard deviation.")
