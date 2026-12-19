@@ -1,0 +1,31 @@
+$ python -m pytest -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- <repo>/.venv313/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 19 items
+
+tests/test_app_generalisation.py::test_generalisation_tab_shows_cold_and_warm_start_f1 PASSED [  5%]
+tests/test_common.py::test_load_labels_and_flake_rate PASSED             [ 10%]
+tests/test_common.py::test_feature_columns_exclude_identifiers_and_labels PASSED [ 15%]
+tests/test_generalisation.py::test_lopo_held_out_project_never_in_training PASSED [ 21%]
+tests/test_generalisation.py::test_run_lopo_with_threshold_tuning_never_trains_on_held_out_rows PASSED [ 26%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.0] PASSED [ 31%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.05] PASSED [ 36%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.1] PASSED [ 42%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.2] PASSED [ 47%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.4] PASSED [ 52%]
+tests/test_generalisation.py::test_warm_start_eval_set_fixed_across_k_and_samples_nested PASSED [ 57%]
+tests/test_generalisation.py::test_warm_start_is_stratified PASSED       [ 63%]
+tests/test_generalisation.py::test_warm_start_rejects_k_beyond_pool PASSED [ 68%]
+tests/test_generalisation.py::test_run_warm_start_held_out_eval_rows_never_trained_on PASSED [ 73%]
+tests/test_generalisation.py::test_per_project_normalise_uses_only_own_project PASSED [ 78%]
+tests/test_generalisation.py::test_zscore_project_constant_feature_becomes_zero PASSED [ 84%]
+tests/test_generalisation.py::test_best_f1_threshold_picks_separating_point PASSED [ 89%]
+tests/test_outputs.py::test_metrics_schema PASSED                        [ 94%]
+tests/test_outputs.py::test_cached_triage_matches_schema PASSED          [100%]
+
+============================== 19 passed in 3.54s ==============================
