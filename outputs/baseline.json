@@ -1,0 +1,12 @@
+{
+  "flaky_tests": 968,
+  "suite_cpu_hours_per_rerun": 7.09,
+  "median_failure_rate_of_flaky_tests": 0.0071,
+  "runs_to_expect_first_failure_at_median": 141,
+  "share_never_failed_in_10000_reruns": 0.147,
+  "flakeguard_recall": 0.653,
+  "flakeguard_recall_on_never_failed": 0.556,
+  "reruns_needed_to_match_flakeguard": 1536,
+  "cpu_hours_needed_to_match_flakeguard": 10896,
+  "max_rerun_recall_at_10000": 0.807
+}

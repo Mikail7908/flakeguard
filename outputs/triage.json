@@ -1,0 +1,35 @@
+{
+  "_generated_by": "an AI model (LLM) using the prompt and output schema in src/llm_triage.py",
+  "OrderServiceTest.java": {
+    "category": "async-wait",
+    "confidence": "high",
+    "evidence": "Thread.sleep(200) assumes the background email send always finishes within 200 ms, which fails on a slow or busy CI runner.",
+    "suggested_fix": "Replace the fixed sleep with an explicit wait on the condition, e.g. Awaitility's await().atMost(5, SECONDS).until(() -> mailer.sentMessages().size() == 1), or inject a synchronous executor in the test.",
+    "pr_comment": "FlakeGuard flagged this test as likely flaky. The Thread.sleep(200) races the async email send, so slow CI runners will fail it intermittently. Could we wait on the condition instead (e.g. Awaitility) or use a synchronous executor in tests?",
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\n@Test\npublic void sendsConfirmationEmailAfterOrder() throws Exception {\n    OrderService service = new OrderService(mailer);\n    service.placeOrderAsync(new Order(\"SKU-42\", 2));\n    Thread.sleep(200); // give the background thread time to send the email\n    assertEquals(1, mailer.sentMessages().size());\n}\n"
+  },
+  "CacheRegistryTest.java": {
+    "category": "test-order-dependency",
+    "confidence": "high",
+    "evidence": "Both tests share the CacheRegistry singleton, so startsEmpty() fails whenever registersNewCache() runs first.",
+    "suggested_fix": "Reset the singleton in an @BeforeEach/@AfterEach (e.g. CacheRegistry.getInstance().clear()), or inject a fresh registry instance per test instead of using global state.",
+    "pr_comment": "Heads-up: these tests share the CacheRegistry singleton, so their result depends on run order (startsEmpty fails if registersNewCache runs first). Could we clear the registry in @BeforeEach or inject a fresh instance per test?",
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\npublic class CacheRegistryTest {\n    @Test\n    public void registersNewCache() {\n        CacheRegistry.getInstance().register(\"users\", new LruCache(100));\n        assertEquals(1, CacheRegistry.getInstance().size());\n    }\n\n    @Test\n    public void startsEmpty() {\n        assertEquals(0, CacheRegistry.getInstance().size()); // singleton shared across tests\n    }\n}\n"
+  },
+  "TokenExpiryTest.java": {
+    "category": "time",
+    "confidence": "high",
+    "evidence": "The expected expiry is computed from System.currentTimeMillis() after the token is issued, so a millisecond tick between the two calls breaks the exact assertEquals.",
+    "suggested_fix": "Inject a fixed java.time.Clock into TokenService for tests, or assert the expiry falls within a small tolerance window instead of exact equality.",
+    "pr_comment": "This compares timestamps to the millisecond, so it fails whenever the clock ticks between issuing the token and computing the expected value. Could we inject a fixed Clock, or assert within a tolerance?",
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\n@Test\npublic void tokenIsValidForOneHour() {\n    Token token = tokenService.issue(\"user-1\");\n    long expectedExpiry = System.currentTimeMillis() + 3_600_000;\n    assertEquals(expectedExpiry, token.getExpiresAt()); // millisecond comparison\n}\n"
+  },
+  "ExchangeRateClientTest.java": {
+    "category": "network",
+    "confidence": "high",
+    "evidence": "The test calls a live external API, so outages, rate limits, slow responses or a changed exchange rate all make it fail without any code change.",
+    "suggested_fix": "Stub the HTTP endpoint with WireMock or MockWebServer for unit tests, and move any real-API check to a separate, non-blocking contract-test job.",
+    "pr_comment": "This test depends on a live third-party API, so network blips or rate limits will fail CI with no code change. Could we stub it with WireMock/MockWebServer and keep a real-API check in a separate non-blocking job?",
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\n@Test\npublic void fetchesLiveGbpToEurRate() throws IOException {\n    ExchangeRateClient client = new ExchangeRateClient(\"https://api.example-rates.com\");\n    BigDecimal rate = client.latest(\"GBP\", \"EUR\");\n    assertTrue(rate.compareTo(BigDecimal.ONE) > 0);\n}\n"
+  }
+}

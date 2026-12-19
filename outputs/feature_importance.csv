@@ -1,0 +1,24 @@
+,importance
+Execution time,0.14012682659284384
+Production classes covered,0.10551083571394707
+Code churn of covered lines (last 10000 commits),0.07678580206623849
+Production lines covered,0.05809594656774246
+Code churn of covered lines (last 100 commits),0.053093756680570724
+Lines covered by test,0.04457182880106335
+Third-party libraries used,0.04325542158617962
+Test length (LOC),0.04162254511383314
+Code churn of covered lines (last 10 commits),0.04013543164722805
+Code churn of covered lines (last 500 commits),0.034030848426787295
+Smell: fire-and-forget (async),0.033248183537647566
+Code churn of covered lines (last 5 commits),0.026971779399100438
+Number of assertions,0.024740358768348614
+Code churn of covered lines (last 50 commits),0.014873840585854281
+Code churn of covered lines (last 75 commits),0.013483471753417475
+Smell: test run war (shared state),0.013123962218633578
+Code churn of covered lines (last 25 commits),0.012650872253089617
+Smell: indirect testing,0.008382266734584753
+Smell: mystery guest (external file),0.006586226679558849
+Smell: resource optimism,0.004771555973495556
+Smell: assertion roulette,0.0033111804052879277
+Smell: eager test,0.0031645836398258354
+Smell: conditional logic,-0.0009454488000798178
