@@ -1,4 +1,4 @@
-"""Download the FlakeFlagger dataset CSVs from Zenodo (record 4450723, BSD licence).
+"""Download the FlakeFlagger dataset CSVs from Zenodo (record 4450723, CC BY 4.0).
 
 Alshammari, A., Morris, C., Hilton, M. and Bell, J. (2021) 'FlakeFlagger: Predicting
 Flakiness Without Rerunning Tests', ICSE 2021. Only the three small summary CSVs are
