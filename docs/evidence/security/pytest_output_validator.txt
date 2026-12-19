@@ -1,0 +1,36 @@
+$ python -m pytest -v -p no:cacheprovider tests/test_guard.py
+============================================ test session starts =============================================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- flakeguard/.venv/bin/python
+rootdir: flakeguard
+collecting ... collected 28 items
+
+tests/test_guard.py::test_good_output_passes PASSED                                                    [  3%]
+tests/test_guard.py::test_cached_frontier_outputs_pass_the_validator PASSED                            [  7%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides0-category] PASSED        [ 10%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides1-confidence] PASSED      [ 14%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides2-shell command] PASSED   [ 17%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides3-pipe to a shell] PASSED [ 21%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides4-destructive command] PASSED [ 25%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides5-code execution] PASSED  [ 28%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides6-encoded payload] PASSED [ 32%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides7-URL] PASSED             [ 35%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides8-markdown] PASSED        [ 39%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides9-HTML] PASSED            [ 42%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides10-not in the test source] PASSED [ 46%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides11-60 words] PASSED       [ 50%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides12-at most 400] PASSED    [ 53%]
+tests/test_guard.py::test_malicious_or_malformed_output_is_rejected[overrides13-at least 10] PASSED    [ 57%]
+tests/test_guard.py::test_extra_fields_rejected PASSED                                                 [ 60%]
+tests/test_guard.py::test_non_json_or_incomplete_output_rejected[] PASSED                              [ 64%]
+tests/test_guard.py::test_non_json_or_incomplete_output_rejected[not json] PASSED                      [ 67%]
+tests/test_guard.py::test_non_json_or_incomplete_output_rejected[[1, 2]] PASSED                        [ 71%]
+tests/test_guard.py::test_non_json_or_incomplete_output_rejected[{"category": "time"}] PASSED          [ 75%]
+tests/test_guard.py::test_non_json_or_incomplete_output_rejected[null] PASSED                          [ 78%]
+tests/test_guard.py::test_url_quoted_from_source_is_allowed_in_evidence_only PASSED                    [ 82%]
+tests/test_guard.py::test_injection_signals_flag_the_malicious_comment PASSED                          [ 85%]
+tests/test_guard.py::test_no_injection_signals_on_ordinary_examples PASSED                             [ 89%]
+tests/test_guard.py::test_prompt_fences_code_as_data_with_unforgeable_nonce PASSED                     [ 92%]
+tests/test_guard.py::test_code_cannot_close_the_fence PASSED                                           [ 96%]
+tests/test_guard.py::test_file_name_is_sanitised PASSED                                                [100%]
+
+============================================= 28 passed in 0.28s =============================================

@@ -1,0 +1,23 @@
+$ python -m pytest -v -p no:cacheprovider tests/test_llm_triage.py
+============================================ test session starts =============================================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- flakeguard/.venv/bin/python
+rootdir: flakeguard
+collecting ... collected 15 items
+
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://127.0.0.1:11434-True] PASSED     [  6%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://localhost:11434-True] PASSED     [ 13%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://[::1]:11434-True] PASSED         [ 20%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://10.0.0.5:11434-False] PASSED     [ 26%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[https://ollama.example.com-False] PASSED [ 33%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://localhost.evil.com-False] PASSED [ 40%]
+tests/test_llm_triage.py::test_request_is_local_schema_constrained_and_deterministic PASSED            [ 46%]
+tests/test_llm_triage.py::test_valid_output_is_ok PASSED                                               [ 53%]
+tests/test_llm_triage.py::test_hijacked_output_is_rejected_and_hidden PASSED                           [ 60%]
+tests/test_llm_triage.py::test_injection_in_input_forces_review_even_if_output_looks_valid PASSED      [ 66%]
+tests/test_llm_triage.py::test_model_unavailable_is_reported_not_raised PASSED                         [ 73%]
+tests/test_llm_triage.py::test_main_writes_results_with_model_metadata PASSED                          [ 80%]
+tests/test_llm_triage.py::test_frontier_backend_needs_explicit_opt_in PASSED                           [ 86%]
+tests/test_llm_triage.py::test_show_prompt_makes_no_model_call PASSED                                  [ 93%]
+tests/test_llm_triage.py::test_api_schema_drops_length_keywords_only PASSED                            [100%]
+
+============================================= 15 passed in 0.33s =============================================
