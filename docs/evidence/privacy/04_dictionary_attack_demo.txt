@@ -1,0 +1,32 @@
+$ python scripts/privacy_attack_demo.py
+SYNTHETIC sample: 5 invented commit authors in data/sample_ci/runs.csv
+Attacker knows the email format and 115 common first names; suffixes 0-999 widen the dictionary.
+
+== 1. Plain SHA-256(email)   [what a naive 'anonymised' export looks like]
+   dictionary: 115,115 candidate emails hashed and matched in 94 ms
+   re-identified: 5 of 5 developers
+     7af15549a5959d8ff8bd...  ->  dev-alice@example.com
+     2bfa58cab1adb3b899bb...  ->  dev-bob@example.com
+     cb740a272982787bb8ca...  ->  dev-carol@example.com
+     d39ed9faf61a28a2c6da...  ->  dev-erin@example.com
+     708b337d6ccff018524f...  ->  dev-femi@example.com
+
+== 2. SHA-256('flakeguard-2026' + email)   [fixed salt, visible in public code]
+   dictionary: 115,115 candidate emails hashed and matched in 96 ms
+   re-identified: 5 of 5 developers
+     30c93fdc4904ff9a71b3...  ->  dev-alice@example.com
+     cccea91bea5344fee3b9...  ->  dev-bob@example.com
+     c9842c875d293ca63a99...  ->  dev-carol@example.com
+     083af9419e0533927759...  ->  dev-erin@example.com
+     2659de97467ad181405e...  ->  dev-femi@example.com
+
+== 3. HMAC-SHA256(secret key, email)   [FlakeGuard, src/pseudonymise.py]
+   same dictionary x 5 guessed keys: 575,575 HMACs in 1,490 ms
+   re-identified: 0 of 5 developers
+   brute-forcing the 256-bit key, even for an insider who knows one email and its pseudonym
+   (one HMAC per guess at 386,208/s): about 10^63 years on average
+
+== 3b. Same attack WITH the real key (insider or key leak, threat T5)
+   re-identified: 5 of 5 developers in 304 ms
+   -> the key is the only thing standing between pseudonyms and people: keep it in a secret store,
+      apart from the CI history, and rotate it (docs/privacy/key-rotation.md).
