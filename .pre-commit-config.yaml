@@ -1,0 +1,7 @@
+# Local hooks. Install once:  pip install pre-commit==4.7.0 && pre-commit install
+# CI runs the same scanner over the full history (.github/workflows/ci.yml, job "gitleaks").
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks          # scans staged changes before every commit
