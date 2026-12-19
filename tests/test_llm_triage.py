@@ -98,6 +98,7 @@ def test_injection_in_input_forces_review_even_if_output_looks_valid(fake_ollama
     assert record["validation"]["passed"] is True
     assert record["status"] == "needs-human-review"
     assert record["injection_signals"]
+    assert "suggested_fix" not in record and record["withheld_output"]["category"] == "async-wait"
 
 
 def test_model_unavailable_is_reported_not_raised(monkeypatch):

@@ -176,8 +176,10 @@ def triage_one(backend, name: str, source: str, measure_power: bool = False, idl
     )
     if measure_power and sampler.samples:
         record["power"] = sampler.summary(idle_w)
-    if validation.passed:
+    if record["status"] == "ok":
         record.update(validation.triage.model_dump())
+    elif validation.passed:  # valid but the input tried to steer the model: withhold for a human
+        record["withheld_output"] = validation.triage.model_dump()
     else:
         record["rejected_output"] = completion.text[:2000]  # kept for audit; never shown as a suggestion
     return record
