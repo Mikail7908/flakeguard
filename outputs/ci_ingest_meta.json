@@ -1,0 +1,18 @@
+{
+  "key_id": "6865c693",
+  "runs": 40,
+  "tests": 12,
+  "results": 480,
+  "history_flaky": 5,
+  "dropped_fields": [
+    "commit_author_name",
+    "commit_author_email",
+    "triggered_by",
+    "branch",
+    "hostname",
+    "properties",
+    "system-out",
+    "failure text",
+    "exact time"
+  ]
+}

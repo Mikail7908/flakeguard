@@ -1,0 +1,16 @@
+# gitleaks configuration: the default rules, plus documented exceptions only.
+# Every exception names one file and the reason; nothing is allowlisted by rule or by pattern.
+# See docs/evidence/security/ci-scans/EVIDENCE.md.
+title = "FlakeGuard gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = """Deliberately fake secrets used to test the redaction gate (issue #5, threat T1). \
+The fixture must contain secret-shaped strings or the test proves nothing, and the evidence \
+transcript shows that fixture before redaction. None of these values is or was a real credential."""
+paths = [
+  '''^tests/fixtures/LeakyConfigTest\.java$''',
+  '''^docs/evidence/security/redaction_before_after\.txt$''',
+]

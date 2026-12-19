@@ -63,6 +63,37 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+### CI history and developer privacy
+
+Real CI history names the people who commit and trigger builds. `src/ingest_ci.py` reads a CI
+export (a runs CSV plus JUnit XML), replaces developer identities with keyed HMAC-SHA256 pseudonyms
+as it reads them, drops everything prediction does not need, and writes per-test history features
+that contain no identity at all. It refuses to run without a key.
+
+```bash
+cp .env.example .env    # then put the output of the next command in it (never commit .env)
+python src/pseudonymise.py --new-key
+python src/ingest_ci.py data/sample_ci            # SYNTHETIC sample: invented developers only
+python scripts/privacy_attack_demo.py             # why a plain hash of emails is not enough
+```
+
+`data/sample_ci/` is synthetic (`dev-alice@example.com` and so on). Design and evidence:
+[ADR](docs/decisions/2026-12-19-hmac-pseudonymisation-of-ci-identities.md),
+[evidence](docs/evidence/privacy/EVIDENCE.md), [key rotation](docs/privacy/key-rotation.md).
+
+### Security scans
+
+CI runs [gitleaks](https://github.com/gitleaks/gitleaks) over the full git history and
+[pip-audit](https://pypi.org/project/pip-audit/) over the pinned requirements on every push and
+pull request; a finding fails the build. To scan locally before each commit:
+
+```bash
+brew install gitleaks                          # 8.30.1, as pinned in CI
+pip install pre-commit==4.7.0 && pre-commit install
+```
+
+Evidence, including planted canaries being caught: [docs/evidence/security/ci-scans](docs/evidence/security/ci-scans/EVIDENCE.md).
+
 ## Results
 
 26,619 tests from 27 Java projects, 968 of them labelled flaky (3.6%). Values come from
@@ -96,7 +127,9 @@ median flaky test (among those that failed at all) fails about once in 141 runs.
 ```
 app.py               Streamlit dashboard
 data/get_data.py     dataset download (CSVs are not committed)
-src/                 loading, training, explanation, baseline, triage
+data/sample_ci/      SYNTHETIC CI history (invented developers) for the ingestion and privacy demo
+src/                 loading, training, explanation, baseline, triage, CI ingestion and pseudonymisation
+scripts/             evidence capture, sample generator, privacy attack demo, scanner canaries
 examples/            illustrative flaky Java tests used for triage
 outputs/             committed metrics, predictions, charts and triage results
 tests/               pytest smoke tests

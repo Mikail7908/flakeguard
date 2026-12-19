@@ -1,0 +1,12 @@
+$ env | grep -c FLAKEGUARD_PSEUDONYM_KEY
+0
+[exit code 1]
+$ ls .env
+ls: .env: No such file or directory
+[exit code 1]
+$ python src/ingest_ci.py data/sample_ci outputs/failclosed_demo
+ERROR flakeguard.ingest_ci: FLAKEGUARD_PSEUDONYM_KEY is not set. Refusing to ingest CI history without a pseudonymisation key. Generate one with `python src/pseudonymise.py --new-key` and keep it in a secret store or a git-ignored .env file.
+[exit code 2]
+$ ls outputs/failclosed_demo
+ls: outputs/failclosed_demo: No such file or directory
+[exit code 1]

@@ -1,0 +1,35 @@
+$ python src/ingest_ci.py data/sample_ci
+{
+  "key_id": "6865c693",
+  "runs": 40,
+  "tests": 12,
+  "results": 480,
+  "history_flaky": 5,
+  "dropped_fields": [
+    "commit_author_name",
+    "commit_author_email",
+    "triggered_by",
+    "branch",
+    "hostname",
+    "properties",
+    "system-out",
+    "failure text",
+    "exact time"
+  ]
+}
+INFO flakeguard.ingest_ci: ingested 40 runs, 480 results, 12 tests (key_id=6865c693)
+$ head -n 4 outputs/ci_history.csv
+key_id,run_seq,run_date,commit_ref,author_ref,trigger_ref,test_id,outcome,duration_s
+6865c693,1,2026-12-01,c_be5ddbf29d88fd07,dev_412754f24b4ce5da,usr_35463dcf2579d3a8,com.example.shop.OrderServiceTest#createsOrder,pass,0.153
+6865c693,1,2026-12-01,c_be5ddbf29d88fd07,dev_412754f24b4ce5da,usr_35463dcf2579d3a8,com.example.shop.OrderServiceTest#rejectsEmptyBasket,pass,0.057
+6865c693,1,2026-12-01,c_be5ddbf29d88fd07,dev_412754f24b4ce5da,usr_35463dcf2579d3a8,com.example.shop.OrderServiceTest#confirmsWithinTimeout,fail,1.676
+$ head -n 4 outputs/ci_features.csv
+test_id,runs,failures,fail_rate,flip_rate,commits_seen,same_commit_flips,passed_on_retry,mean_duration_s,duration_cv,last_run_date,history_flaky
+com.example.shop.CacheRegistryTest#concurrentPutsAreVisible,40,12,0.3,0.4872,26,6,7,0.6001,0.2593,2026-12-12,1
+com.example.shop.CacheRegistryTest#evictsOldestEntry,40,0,0.0,0.0,26,0,0,0.0796,0.2676,2026-12-12,0
+com.example.shop.CacheRegistryTest#sharedRegistryIsEmpty,40,4,0.1,0.1795,26,2,2,0.0402,0.2143,2026-12-12,1
+$ grep -rcE 'dev-[a-z]+|[A-Z][a-z]+ Example|@example[.]com|/feature-' outputs/ci_history.csv outputs/ci_features.csv outputs/ci_ingest_meta.json || echo '(grep exit 1: no identity strings in any output)'
+outputs/ci_history.csv:0
+outputs/ci_features.csv:0
+outputs/ci_ingest_meta.json:0
+(grep exit 1: no identity strings in any output)

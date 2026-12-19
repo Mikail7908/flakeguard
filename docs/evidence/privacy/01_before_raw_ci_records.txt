@@ -1,0 +1,13 @@
+$ head -n 4 data/sample_ci/runs.csv
+# SYNTHETIC sample: every name, email and username is invented (scripts/make_sample_ci.py, seed 7)
+run_id,started_at,commit_sha,branch,commit_author_name,commit_author_email,triggered_by,junit_file
+run-0001,2026-12-01T09:25:00+00:00,e7768f397c620edcb248e91a4ec6a33cf185ff01,main,Carol Example,dev-carol@example.com,dev-carol,junit/run-0001.xml
+run-0002,2026-12-01T16:06:00+00:00,de8b461100cc477f61330ff2b9c4f285ae91adc1,main,Femi Example,dev-femi@example.com,dev-femi,junit/run-0002.xml
+$ grep -n 'dev-' data/sample_ci/junit/run-0001.xml
+3:<testsuite name="sample-shop" tests="12" failures="3" timestamp="2026-12-01T09:25:00+00:00" hostname="laptop-dev-carol">
+5:    <property name="git.commit.author" value="Carol Example &lt;dev-carol@example.com&gt;"/>
+6:    <property name="ci.triggered_by" value="dev-carol"/>
+10:    <testcase classname="com.example.shop.OrderServiceTest" name="confirmsWithinTimeout" time="1.676"><failure message="expected:&lt;true&gt; but was:&lt;false&gt;" type="java.lang.AssertionError">at com.example.shop.OrderServiceTest.confirmsWithinTimeout(/home/dev-carol/work/shop/src/test/java)</failure></testcase>
+12:    <testcase classname="com.example.shop.CacheRegistryTest" name="sharedRegistryIsEmpty" time="0.049"><failure message="expected:&lt;true&gt; but was:&lt;false&gt;" type="java.lang.AssertionError">at com.example.shop.CacheRegistryTest.sharedRegistryIsEmpty(/home/dev-carol/work/shop/src/test/java)</failure></testcase>
+17:    <testcase classname="com.example.shop.TokenExpiryTest" name="refreshesNearMidnight" time="0.085"><failure message="expected:&lt;true&gt; but was:&lt;false&gt;" type="java.lang.AssertionError">at com.example.shop.TokenExpiryTest.refreshesNearMidnight(/home/dev-carol/work/shop/src/test/java)</failure></testcase>
+20:  <system-out>workspace=/home/dev-carol/work/shop user=dev-carol</system-out>

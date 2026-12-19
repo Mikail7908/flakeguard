@@ -1,0 +1,37 @@
+$ python -m pytest -v tests/test_pseudonymise.py tests/test_ingest_ci.py tests/test_privacy_attack.py
+============================================ test session starts =============================================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- flakeguard/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: flakeguard
+configfile: pytest.ini
+plugins: platformdirs-4.16.0, anyio-4.16.0
+collecting ... collected 26 items
+
+tests/test_pseudonymise.py::test_same_input_same_pseudonym PASSED                                      [  3%]
+tests/test_pseudonymise.py::test_different_people_different_pseudonyms PASSED                          [  7%]
+tests/test_pseudonymise.py::test_pseudonym_depends_on_key PASSED                                       [ 11%]
+tests/test_pseudonymise.py::test_kinds_are_domain_separated PASSED                                     [ 15%]
+tests/test_pseudonymise.py::test_pseudonym_shape_and_no_identity PASSED                                [ 19%]
+tests/test_pseudonymise.py::test_key_never_shown PASSED                                                [ 23%]
+tests/test_pseudonymise.py::test_fails_closed_without_a_usable_key[None] PASSED                        [ 26%]
+tests/test_pseudonymise.py::test_fails_closed_without_a_usable_key[] PASSED                            [ 30%]
+tests/test_pseudonymise.py::test_fails_closed_without_a_usable_key[replace-with-output-of-python-src-pseudonymise.py---new-key] PASSED [ 34%]
+tests/test_pseudonymise.py::test_fails_closed_without_a_usable_key[not-hex] PASSED                     [ 38%]
+tests/test_pseudonymise.py::test_fails_closed_without_a_usable_key[abababababababababababababababab] PASSED [ 42%]
+tests/test_pseudonymise.py::test_key_from_env_and_dotenv PASSED                                        [ 46%]
+tests/test_ingest_ci.py::test_input_really_contains_identities PASSED                                  [ 50%]
+tests/test_ingest_ci.py::test_no_identity_in_any_output_file PASSED                                    [ 53%]
+tests/test_ingest_ci.py::test_history_is_minimised PASSED                                              [ 57%]
+tests/test_ingest_ci.py::test_features_carry_no_identity_or_pseudonym PASSED                           [ 61%]
+tests/test_ingest_ci.py::test_saved_model_inputs_and_model_file_carry_no_identity PASSED               [ 65%]
+tests/test_ingest_ci.py::test_logs_and_stdout_carry_no_identity PASSED                                 [ 69%]
+tests/test_ingest_ci.py::test_dashboard_data_has_no_per_developer_view PASSED                          [ 73%]
+tests/test_ingest_ci.py::test_fails_closed_without_key PASSED                                          [ 76%]
+tests/test_ingest_ci.py::test_history_features_separate_flaky_from_regression PASSED                   [ 80%]
+tests/test_ingest_ci.py::test_controller_with_key_can_answer_rights_request PASSED                     [ 84%]
+tests/test_ingest_ci.py::test_meta_records_key_fingerprint_not_key PASSED                              [ 88%]
+tests/test_ingest_ci.py::test_rendered_dashboard_shows_no_identity PASSED                              [ 92%]
+tests/test_privacy_attack.py::test_plain_and_fixed_salt_hashes_are_reversed PASSED                     [ 96%]
+tests/test_privacy_attack.py::test_hmac_pseudonyms_resist_the_same_attack_without_the_key PASSED       [100%]
+
+============================================= 26 passed in 5.45s =============================================

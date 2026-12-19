@@ -1,0 +1,8 @@
+$ gitleaks version
+8.30.1
+$ git rev-list --count HEAD
+32
+$ gitleaks git . --config .gitleaks.toml --log-opts=HEAD --redact --no-banner --no-color --exit-code 1
+10:45PM INF 30 commits scanned.
+10:45PM INF scanned ~6834261 bytes (6.83 MB) in 1m26.6s
+10:45PM INF no leaks found

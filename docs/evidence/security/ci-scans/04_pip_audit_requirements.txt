@@ -1,0 +1,4 @@
+$ pip-audit --version
+pip-audit 2.10.1
+$ pip-audit --requirement requirements-dev.txt --strict --desc on
+No known vulnerabilities found

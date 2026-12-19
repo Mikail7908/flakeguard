@@ -17,3 +17,6 @@ outputs/*.joblib
 .streamlit/secrets.toml
 
 .DS_Store
+
+# pseudonymised CI history is still personal data (ICO): never commit it
+outputs/ci_history.csv
