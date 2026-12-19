@@ -7,7 +7,7 @@ Version 2 of the requirements. Version 1 is what was pitched in Assessment 001; 
 | Key | Meaning |
 |---|---|
 | P | 001 pitch |
-| F | 001 tutor feedback |
+| F | 001 review feedback |
 | R | Prototype finding (results in [`outputs/`](../../outputs)) |
 | S | Security review ([threat-model.md](threat-model.md)) |
 
