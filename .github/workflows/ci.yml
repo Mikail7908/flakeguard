@@ -42,7 +42,7 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum --check -
           tar -xzf gitleaks.tgz gitleaks && rm gitleaks.tgz
       - name: Scan every commit reachable from this build
-        run: ./gitleaks git . --config .gitleaks.toml --log-opts="HEAD" --redact --verbose --exit-code 1
+        run: ./gitleaks git . --config .gitleaks.toml --log-opts="HEAD" --redact --verbose --no-color --exit-code 1
 
   pip-audit:
     name: dependency audit (pip-audit)

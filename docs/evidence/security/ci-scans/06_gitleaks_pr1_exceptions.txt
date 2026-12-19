@@ -1,0 +1,21 @@
+$ cat /tmp/gitleaks-default-rules.toml
+[extend]
+useDefault = true
+$ gitleaks git . --config /tmp/gitleaks-default-rules.toml --log-opts=pr1-triage --redact --no-banner --no-color --exit-code 1 --report-format csv --report-path /tmp/pr1-findings.csv
+10:54PM INF 15 commits scanned.
+10:54PM INF scanned ~6694955 bytes (6.69 MB) in 1m21.3s
+10:54PM WRN leaks found: 8
+[exit code 1]
+$ python3 -c "import csv; [print(r['RuleID'].ljust(16), r['File'], 'line', r['StartLine']) for r in csv.DictReader(open('/tmp/pr1-findings.csv'))]"
+jwt              docs/evidence/security/redaction_before_after.txt line 22
+generic-api-key  docs/evidence/security/redaction_before_after.txt line 7
+private-key      docs/evidence/security/redaction_before_after.txt line 10
+private-key      docs/evidence/security/redaction_before_after.txt line 10
+jwt              tests/fixtures/LeakyConfigTest.java line 21
+generic-api-key  tests/fixtures/LeakyConfigTest.java line 6
+private-key      tests/fixtures/LeakyConfigTest.java line 9
+private-key      tests/fixtures/LeakyConfigTest.java line 9
+$ gitleaks git . --config .gitleaks.toml --log-opts=pr1-triage --redact --no-banner --no-color --exit-code 1
+10:56PM INF 15 commits scanned.
+10:56PM INF scanned ~6694955 bytes (6.69 MB) in 1m20.9s
+10:56PM INF no leaks found
