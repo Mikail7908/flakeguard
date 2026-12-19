@@ -1,0 +1,28 @@
+// FlakeGuard architecture v2: local triage, security controls, per-organisation training.
+digraph architecture_v2 {
+  graph [rankdir=TB, bgcolor="white", fontname="Helvetica", fontsize=17, nodesep=0.3, ranksep=0.34, pad=0.25,
+         labelloc=t, label=<<B>FlakeGuard architecture v2</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13" COLOR="#475569">Self-hosted: no source code leaves the organisation</FONT><BR/><FONT POINT-SIZE="8"> </FONT><BR/>>];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=15, margin="0.16,0.08", width=3.7, color="#475569", fillcolor="#F1F5F9", penwidth=1.3];
+  edge  [color="#475569", fontname="Helvetica", fontsize=13, fontcolor="#334155", arrowsize=0.75, penwidth=1.2];
+
+  ci     [label="CI runner\ntest history, coverage,\nchurn, test source"];
+  pseudo [label="NEW  Pseudonymise identities\nkeyed hash (HMAC)", color="#B45309", fillcolor="#FEF3C7", penwidth=1.8];
+  feat   [label="Feature extraction"];
+  train  [label="NEW  Per-organisation warm start\npublic corpus + own labelled tests", color="#0369A1", fillcolor="#E0F2FE"];
+  rf     [label="CHANGED  Random forest\ntuned decision threshold", color="#0369A1", fillcolor="#E0F2FE"];
+  redact [label="NEW  Redaction gate\nsecrets and personal data removed", color="#B45309", fillcolor="#FEF3C7", penwidth=1.8];
+  llm    [label="CHANGED  Local LLM triage\nqwen2.5-coder:3b on Ollama\n(localhost only)", color="#0369A1", fillcolor="#E0F2FE"];
+  valid  [label="NEW  Output validation\nschema, length, no URLs or commands", color="#B45309", fillcolor="#FEF3C7", penwidth=1.8];
+  dash   [label="Dashboard\nrisk, cause, suggested fix, status"];
+  human  [label="NEW  Human decision\nreview fix; quarantine is only\nrecommended, tests keep running", color="#0369A1", fillcolor="#E0F2FE"];
+  key    [label="Legend\nBlue: new or changed    Amber: security control\nGrey: carried over from v1", shape=note, style=filled, fontsize=12, fillcolor="white", color="#94A3B8", width=3.7];
+
+  ci -> pseudo -> feat -> rf;
+  train -> rf [label=" trains"];
+  {rank=same; feat; train;}
+  rf -> redact [label="  flagged test source"];
+  redact -> llm -> valid -> dash -> human;
+  rf -> dash [label="risk\nscores"];
+  human -> train [label="confirmed\nlabels", style=dashed, constraint=false];
+  human -> key [style=invis];
+}

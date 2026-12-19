@@ -1,0 +1,41 @@
+// FlakeGuard v1 data-flow diagram, level 1, reconstructed from the Assessment 001 pitch.
+digraph dfd_level1_v1 {
+  graph [rankdir=TB, bgcolor="white", fontname="Helvetica", fontsize=17, nodesep=0.45, ranksep=0.5, pad=0.25,
+         labelloc=t, label=<<B>FlakeGuard v1 data-flow diagram (level 1)</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13" COLOR="#475569">Reconstructed from the Assessment 001 pitch. Dashed box: trust boundary.</FONT><BR/><FONT POINT-SIZE="8"> </FONT><BR/>>];
+  node  [fontname="Helvetica", fontsize=14, style=filled, color="#475569", fillcolor="white", penwidth=1.3];
+  edge  [color="#475569", fontname="Helvetica", fontsize=12, fontcolor="#0F172A", arrowsize=0.7, penwidth=1.1];
+
+  subgraph cluster_ci {
+    label="TB1  CI runner"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=12;
+    ci [shape=box, label="E1  CI runner and\nsource repository", fillcolor="#F1F5F9"];
+  }
+  subgraph cluster_svc {
+    label="TB2  FlakeGuard service"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=14;
+    p1 [shape=ellipse, label="P1  Extract features"];
+    d1 [shape=cylinder, label="D1  CI data"];
+    p2 [shape=ellipse, label="P2  Train and score"];
+    d2 [shape=cylinder, label="D2  Model and\nrisk scores"];
+    p3 [shape=ellipse, label="P3  Build prompt"];
+    d3 [shape=cylinder, label="D3  Triage results"];
+    p4 [shape=ellipse, label="P4  Serve dashboard"];
+  }
+  subgraph cluster_third {
+    label="TB3  Third-party provider (outside the organisation)"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=12;
+    llm [shape=box, label="E2  Frontier LLM API", fillcolor="#FEF2F2"];
+  }
+  subgraph cluster_users {
+    label="TB4  Dashboard users"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=12;
+    user [shape=box, label="E3  Developer", fillcolor="#F1F5F9"];
+  }
+
+  ci  -> p1 [label=" test data, source"];
+  p1  -> d1;
+  d1  -> p2 [label=" features"];
+  p2  -> d2;
+  d2  -> p3 [label=" flagged tests"];
+  p3  -> llm [label=" test source, as written", color="#B91C1C", penwidth=1.8];
+  llm -> d3 [label=" cause, fix, comment"];
+  d3  -> p4;
+  d2  -> p4 [label=" scores"];
+  p4  -> user [label=" risk, cause, fix"];
+}

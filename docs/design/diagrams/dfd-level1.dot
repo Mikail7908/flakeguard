@@ -1,0 +1,51 @@
+// FlakeGuard v2 data-flow diagram, level 1, for STRIDE. Dashed red boxes are trust boundaries.
+digraph dfd_level1 {
+  graph [rankdir=TB, bgcolor="white", fontname="Helvetica", fontsize=17, nodesep=0.3, ranksep=0.5, pad=0.25, compound=true,
+         labelloc=t, label=<<B>FlakeGuard v2 data-flow diagram (level 1)</B><BR/><FONT POINT-SIZE="5"> </FONT><BR/><FONT POINT-SIZE="13" COLOR="#475569">Rectangle: external entity. Ellipse: process. Cylinder: data store. Dashed box: trust boundary.</FONT><BR/><FONT POINT-SIZE="8"> </FONT><BR/>>];
+  node  [fontname="Helvetica", fontsize=14, style=filled, color="#475569", fillcolor="white", penwidth=1.3];
+  edge  [color="#475569", fontname="Helvetica", fontsize=12, fontcolor="#0F172A", arrowsize=0.7, penwidth=1.1];
+
+  ext  [shape=box, label="E3  Public sources\nFlakeFlagger data,\nOllama model library", fillcolor="#F1F5F9"];
+
+  subgraph cluster_ci {
+    label="TB1  Developer laptop / CI runner"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=12;
+    ci [shape=box, label="E1  CI runner and\nsource repository", fillcolor="#F1F5F9"];
+  }
+  subgraph cluster_svc {
+    label="TB2  FlakeGuard service"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=14;
+    p1 [shape=ellipse, label="P1  Ingest and\npseudonymise"];
+    d4 [shape=cylinder, label="D4  Pseudonym key"];
+    d1 [shape=cylinder, label="D1  CI history\n(pseudonymised)"];
+    p2 [shape=ellipse, label="P2  Train and score"];
+    d2 [shape=cylinder, label="D2  Model and\nrisk scores"];
+    p3 [shape=ellipse, label="P3  Redact and\nbuild prompt"];
+    p5 [shape=ellipse, label="P5  Validate output"];
+    d3 [shape=cylinder, label="D3  Triage results"];
+    p6 [shape=ellipse, label="P6  Serve dashboard"];
+  }
+  subgraph cluster_llm {
+    label="TB3  Local LLM runtime (localhost)"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=12;
+    p4 [shape=ellipse, label="P4  Infer root cause\n(Ollama, qwen2.5-coder:3b)"];
+  }
+  subgraph cluster_users {
+    label="TB4  Dashboard users"; style="dashed"; color="#B91C1C"; fontcolor="#B91C1C"; fontsize=14; penwidth=1.6; margin=12;
+    user [shape=box, label="E2  Developer, tech lead,\nsecurity reviewer", fillcolor="#F1F5F9"];
+  }
+
+  ci  -> p1 [label=" F1 test history, source"];
+  d4  -> p1 [label=" F14 key"];
+  ext -> p2 [label="F2 training data"];
+  p1  -> d1 [label=" F3"];
+  d1  -> p2 [label=" F4 features"];
+  p2  -> d2 [label=" F5"];
+  d2  -> p3 [label=" F6 flagged tests"];
+  d1  -> p3 [label=" F15 test source"];
+  p3  -> p4 [label=" F7 redacted prompt"];
+  ext -> p4 [label="F8 model weights", style=dashed];
+  p4  -> p5 [label=" F9 untrusted JSON"];
+  p5  -> d3 [label=" F10"];
+  d3  -> p6 [label=" F11"];
+  d2  -> p6 [label=" F16 scores"];
+  p6  -> user [label=" F12 risk, cause, fix"];
+  user -> p6 [label=" F13 review decision", constraint=false];
+}
