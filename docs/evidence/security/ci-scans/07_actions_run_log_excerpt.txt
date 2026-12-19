@@ -1,0 +1,15 @@
+GitHub Actions run https://github.com/Mikail7908/flakeguard/actions/runs/50550670462 (branch feat/pseudonymise)
+conclusion: success  commit: 074bcfd
+  job: dependency audit (pip-audit) -> success
+  job: secret scan (gitleaks, full history) -> success
+  job: test (3.13) -> success
+  job: test (3.12) -> success
+
+Log excerpt:
+dependency audit (pip-audit)	Run pip-audit --requirement requirements-dev.txt --strict --desc on	No known vulnerabilities found
+secret scan (gitleaks, full history)	Install gitleaks (pinned, checksum verified)	gitleaks.tgz: OK
+secret scan (gitleaks, full history)	Scan every commit reachable from this build	10:56PM INF 35 commits scanned.
+secret scan (gitleaks, full history)	Scan every commit reachable from this build	10:56PM INF scanned ~6872810 bytes (6.87 MB) in 1.54s
+secret scan (gitleaks, full history)	Scan every commit reachable from this build	10:56PM INF no leaks found
+test (3.13)	Run pytest -v	============================== 30 passed in 2.35s ==============================
+test (3.12)	Run pytest -v	============================== 30 passed in 2.11s ==============================

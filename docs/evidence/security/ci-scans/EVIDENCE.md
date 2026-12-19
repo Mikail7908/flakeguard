@@ -49,7 +49,7 @@ SHAs, so a moved tag cannot change what runs (T9).
 | [04_pip_audit_requirements.png](04_pip_audit_requirements.png) / [.txt](04_pip_audit_requirements.txt) | pip-audit 2.10.1 on the pinned requirements: **No known vulnerabilities found** | `pip-audit --requirement requirements-dev.txt --strict --desc on` |
 | [05_pip_audit_canary_caught.png](05_pip_audit_canary_caught.png) / [.txt](05_pip_audit_canary_caught.txt) | A deliberately old pin (`requests==2.19.0`) in a temporary file: **37 known vulnerabilities in 3 packages** (requests, idna, urllib3), exit code 1 | `scripts/scan_canaries.sh pip-audit` |
 | [06_gitleaks_pr1_exceptions.png](06_gitleaks_pr1_exceptions.png) / [.txt](06_gitleaks_pr1_exceptions.txt) | Why the two exceptions exist: on the triage branch (PR #1, 15 commits), the default rules give **8 findings, all in 2 files** of deliberately fake redaction fixtures; with this repository's config the same history gives **0** | `gitleaks git . --config <default rules or .gitleaks.toml> --log-opts=<PR #1 head>` |
-| [07_actions_run.png](07_actions_run.png) / [07_actions_run_log_excerpt.txt](07_actions_run_log_excerpt.txt) | The GitHub Actions run with all four jobs green: two test jobs, gitleaks and pip-audit | [Actions run](https://github.com/Mikail7908/flakeguard/actions/workflows/ci.yml?query=branch%3Afeat%2Fpseudonymise) |
+| [07_actions_run.png](07_actions_run.png) / [07_actions_run_log_excerpt.txt](07_actions_run_log_excerpt.txt) | [Actions run 50550670462](https://github.com/Mikail7908/flakeguard/actions/runs/50550670462) on commit `074bcfd`: all four jobs green. gitleaks binary checksum OK, **35 commits scanned, no leaks found**; pip-audit **No known vulnerabilities found**; **30 tests passed** on Python 3.12 and 3.13 | `gh run view 50550670462 --log` |
 
 ## Findings and exceptions
 
@@ -71,6 +71,9 @@ SHAs, so a moved tag cannot change what runs (T9).
 - pip-audit only knows published advisories; a malicious package with no advisory, or a zero-day,
   passes. Pinned versions and SHA-pinned actions limit how such a package could arrive.
 - The pre-commit hook is opt-in per developer; CI is the control that cannot be skipped.
+- The run shows 4 annotations: GitHub warns that `actions/checkout` v4 and `actions/setup-python` v5
+  target the deprecated Node.js 20 runtime. They still pass; moving the SHA pins to the current
+  majors is a follow-up, not a security finding.
 
 ## References
 
