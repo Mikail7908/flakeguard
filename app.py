@@ -1,6 +1,6 @@
 """FlakeGuard - flaky-test risk dashboard (prototype).
 
-Run:  streamlit run prototype/app.py
+Run:  streamlit run app.py
 Shows out-of-fold predictions only: every score is for a test the model did NOT train on.
 """
 import json
@@ -140,7 +140,7 @@ with tab_gen:
 with tab_ai:
     st.subheader("Generative AI: explain the likely root cause")
     if not triage:
-        st.warning("No triage results yet. Run `python prototype/src/llm_triage.py` with an Anthropic API key.")
+        st.warning("No triage results yet. Run `python src/llm_triage.py` with an Anthropic API key.")
     else:
         provenance = triage.pop("_generated_by", None)
         name = st.selectbox("Flagged test", list(triage))
