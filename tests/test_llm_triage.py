@@ -140,3 +140,18 @@ def test_api_schema_drops_length_keywords_only():
     assert "maxLength" not in text and "minLength" not in text
     assert schema["additionalProperties"] is False
     assert "async-wait" in schema["properties"]["category"]["enum"]
+
+
+def test_power_telemetry_parser():
+    import power
+    sample = '"PowerTelemetryData" = {"SystemLoad"=9420,"AccumulatedSystemLoad"=423957596}'
+    assert power.parse_system_load_mw(sample) == 9420
+    assert power.parse_system_load_mw("no telemetry") is None
+
+
+def test_power_is_recorded_when_requested(fake_ollama, monkeypatch):
+    import power
+    monkeypatch.setattr(power, "read_watts", lambda: 12.0)
+    record = triage_one(OllamaBackend(), "OrderServiceTest.java", ORDER, measure_power=True, idle_w=8.0)
+    assert record["power"]["mean_w"] == 12.0 and record["power"]["idle_w"] == 8.0
+    assert record["power"]["energy_wh_above_idle"] >= 0
