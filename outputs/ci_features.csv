@@ -1,0 +1,13 @@
+test_id,runs,failures,fail_rate,flip_rate,commits_seen,same_commit_flips,passed_on_retry,mean_duration_s,duration_cv,last_run_date,history_flaky
+com.example.shop.CacheRegistryTest#concurrentPutsAreVisible,40,12,0.3,0.4872,26,6,7,0.6001,0.2593,2026-12-12,1
+com.example.shop.CacheRegistryTest#evictsOldestEntry,40,0,0.0,0.0,26,0,0,0.0796,0.2676,2026-12-12,0
+com.example.shop.CacheRegistryTest#sharedRegistryIsEmpty,40,4,0.1,0.1795,26,2,2,0.0402,0.2143,2026-12-12,1
+com.example.shop.ExchangeRateClientTest#fetchesLiveRates,40,3,0.075,0.1538,26,1,0,2.5601,0.2112,2026-12-12,1
+com.example.shop.ExchangeRateClientTest#parsesRates,40,0,0.0,0.0,26,0,0,0.0962,0.2445,2026-12-12,0
+com.example.shop.InvoiceFormatterTest#formatsTotals,40,0,0.0,0.0,26,0,0,0.0729,0.2014,2026-12-12,0
+com.example.shop.InvoiceFormatterTest#roundsHalfEven,40,6,0.15,0.0513,26,0,0,0.0509,0.1976,2026-12-12,0
+com.example.shop.OrderServiceTest#confirmsWithinTimeout,40,11,0.275,0.2821,26,4,5,1.7362,0.2434,2026-12-12,1
+com.example.shop.OrderServiceTest#createsOrder,40,0,0.0,0.0,26,0,0,0.121,0.2939,2026-12-12,0
+com.example.shop.OrderServiceTest#rejectsEmptyBasket,40,0,0.0,0.0,26,0,0,0.0504,0.2347,2026-12-12,0
+com.example.shop.TokenExpiryTest#refreshesNearMidnight,40,7,0.175,0.2564,26,3,2,0.0581,0.3145,2026-12-12,1
+com.example.shop.TokenExpiryTest#tokenValidForOneHour,40,0,0.0,0.0,26,0,0,0.0289,0.2892,2026-12-12,0
