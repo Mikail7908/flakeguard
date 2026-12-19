@@ -1,0 +1,23 @@
+$ python -m pytest -v
+============================= test session starts ==============================
+platform darwin -- Python 3.11.11, pytest-9.2.0, pluggy-1.7.0 -- /Users/mikailbhana/.paradev/worktrees/uni stuff/feat-cross-project-generalisation/flakeguard/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/mikailbhana/.paradev/worktrees/uni stuff/feat-cross-project-generalisation/flakeguard
+collecting ... collected 14 items / 1 skipped
+
+tests/test_generalisation.py::test_lopo_held_out_project_never_in_training PASSED [  7%]
+tests/test_generalisation.py::test_run_lopo_with_threshold_tuning_never_trains_on_held_out_rows PASSED [ 14%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.0] PASSED [ 21%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.05] PASSED [ 28%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.1] PASSED [ 35%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.2] PASSED [ 42%]
+tests/test_generalisation.py::test_warm_start_train_and_eval_disjoint_and_only_k_share_seen[0.4] PASSED [ 50%]
+tests/test_generalisation.py::test_warm_start_eval_set_fixed_across_k_and_samples_nested PASSED [ 57%]
+tests/test_generalisation.py::test_warm_start_is_stratified PASSED       [ 64%]
+tests/test_generalisation.py::test_warm_start_rejects_k_beyond_pool PASSED [ 71%]
+tests/test_generalisation.py::test_run_warm_start_held_out_eval_rows_never_trained_on PASSED [ 78%]
+tests/test_generalisation.py::test_per_project_normalise_uses_only_own_project PASSED [ 85%]
+tests/test_generalisation.py::test_zscore_project_constant_feature_becomes_zero PASSED [ 92%]
+tests/test_generalisation.py::test_best_f1_threshold_picks_separating_point PASSED [100%]
+
+======================== 14 passed, 1 skipped in 2.25s =========================

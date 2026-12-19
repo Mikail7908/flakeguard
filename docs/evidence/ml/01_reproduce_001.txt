@@ -1,0 +1,18 @@
+$ python data/get_data.py
+✓ test_features.csv already present
+✓ test_results.csv already present
+✓ Project_Info.csv already present
+
+$ cd src && python train.py
+26,619 tests | 968 flaky (3.64%) | 27 projects | 23 features
+  Logistic regression          cv   precision=0.115 recall=0.604 f1=0.193 roc_auc=0.808 pr_auc=0.178
+  Logistic regression          lopo precision=0.052 recall=0.462 f1=0.093 roc_auc=0.547 pr_auc=0.063
+  Random forest (FlakeGuard)   cv   precision=0.775 recall=0.653 f1=0.709 roc_auc=0.966 pr_auc=0.776
+  Random forest (FlakeGuard)   lopo precision=0.182 recall=0.028 f1=0.048 roc_auc=0.683 pr_auc=0.099
+  Rule-based heuristic              precision=0.110 recall=0.362 f1=0.169
+
+Confusion matrix (RF, 10-fold): TN=25468 FP=183 FN=336 TP=632
+Saved metrics, predictions, model and charts to <repo>/outputs
+real 125.55
+user 369.96
+sys 14.42

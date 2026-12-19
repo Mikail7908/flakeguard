@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 
 REPO = Path(__file__).resolve().parents[1]
 BG, FG, PROMPT, BAR = "#1e1e1e", "#d4d4d4", "#6cc070", "#3c3c3c"
-WIDTH = 118
+WIDTH = 150
 
 
 def redact(text: str) -> str:
@@ -28,7 +28,7 @@ def render(src: Path, dest: Path, title: str) -> None:
     for raw in redact(src.read_text()).rstrip("\n").splitlines():
         lines.extend(textwrap.wrap(raw, WIDTH, replace_whitespace=False, drop_whitespace=False) or [""])
     h = 0.62 + 0.165 * len(lines)
-    fig = plt.figure(figsize=(12.5, h), dpi=150)
+    fig = plt.figure(figsize=(15.5, h), dpi=150)
     fig.patch.set_facecolor(BG)
     bar = 0.42 / h
     fig.add_artist(plt.Rectangle((0, 1 - bar), 1, bar, color=BAR, transform=fig.transFigure))

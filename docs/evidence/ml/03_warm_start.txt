@@ -1,0 +1,43 @@
+$ cd src && python warm_start.py --seeds 5
+001 model: RF balanced, raw features (001) + threshold 0.5
+  seed=0 k=0% done
+  seed=0 k=5% done
+  seed=0 k=10% done
+  seed=0 k=20% done
+  seed=0 k=40% done
+  seed=1 k=0% done
+  seed=1 k=5% done
+  seed=1 k=10% done
+  seed=1 k=20% done
+  seed=1 k=40% done
+  seed=2 k=0% done
+  seed=2 k=5% done
+  seed=2 k=10% done
+  seed=2 k=20% done
+  seed=2 k=40% done
+  seed=3 k=0% done
+  seed=3 k=5% done
+  seed=3 k=10% done
+  seed=3 k=20% done
+  seed=3 k=40% done
+  seed=4 k=0% done
+  seed=4 k=5% done
+  seed=4 k=10% done
+  seed=4 k=20% done
+  seed=4 k=40% done
+  k=  0%  F1=0.042±0.007  P=0.184  R=0.024  PR-AUC=0.103  per-project F1 median=0.000
+  k=  5%  F1=0.405±0.016  P=0.782  R=0.273  PR-AUC=0.477  per-project F1 median=0.000
+  k= 10%  F1=0.493±0.023  P=0.816  R=0.354  PR-AUC=0.561  per-project F1 median=0.017
+  k= 20%  F1=0.588±0.021  P=0.801  R=0.464  PR-AUC=0.637  per-project F1 median=0.171
+  k= 40%  F1=0.641±0.024  P=0.776  R=0.546  PR-AUC=0.709  per-project F1 median=0.177
+002 model: RF balanced, raw features (001) + per-project nested threshold
+  (same model and features as above: reusing its predictions, new thresholds only)
+  k=  0%  F1=0.214±0.008  P=0.149  R=0.383  PR-AUC=0.103  per-project F1 median=0.045
+  k=  5%  F1=0.385±0.010  P=0.289  R=0.577  PR-AUC=0.477  per-project F1 median=0.113
+  k= 10%  F1=0.423±0.013  P=0.315  R=0.644  PR-AUC=0.561  per-project F1 median=0.152
+  k= 20%  F1=0.457±0.004  P=0.340  R=0.701  PR-AUC=0.637  per-project F1 median=0.216
+  k= 40%  F1=0.499±0.007  P=0.372  R=0.757  PR-AUC=0.709  per-project F1 median=0.233
+Saved <repo>/outputs/warm_start.json and <repo>/outputs/warm_start.png
+real 10671.56
+user 6561.06
+sys 247.95
