@@ -1,0 +1,22 @@
+$ scripts/scan_canaries.sh gitleaks
+planted 2 fake secrets in a temp folder outside the repo (not committed)
+Finding:     REDACTED
+Secret:      REDACTED
+RuleID:      github-pat
+Entropy:     4.784184
+File:        /tmp/flakeguard-canary.izQi6v/src/Config.java
+Line:        3
+Fingerprint: /tmp/flakeguard-canary.izQi6v/src/Config.java:github-pat:3
+
+Finding:     REDACTED
+Secret:      REDACTED
+RuleID:      aws-access-token
+Entropy:     3.921928
+File:        /tmp/flakeguard-canary.izQi6v/src/Config.java
+Line:        2
+Fingerprint: /tmp/flakeguard-canary.izQi6v/src/Config.java:aws-access-token:2
+
+10:48PM INF scanned ~128 bytes (128 bytes) in 2.41ms
+10:48PM WRN leaks found: 2
+gitleaks exit code: 1 (1 = leaks found, so the CI job would fail)
+planted values found in the repo: 0 (they exist only in /tmp/flakeguard-canary.izQi6v, deleted on exit)

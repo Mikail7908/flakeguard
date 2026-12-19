@@ -1,0 +1,43 @@
+$ scripts/scan_canaries.sh pip-audit
+auditing a deliberately vulnerable pin: requests==2.19.0
+Found 37 known vulnerabilities in 3 packages
+Name     Version ID              Fix Versions
+-------- ------- --------------- -------------
+requests 2.19.0  PYSEC-2018-28   2.20.0
+requests 2.19.0  PYSEC-2018-28   2.20.0
+requests 2.19.0  PYSEC-2023-74   2.31.0
+requests 2.19.0  PYSEC-2023-74   2.31.0
+requests 2.19.0  PYSEC-2026-1873 2.32.0
+requests 2.19.0  PYSEC-2026-1872 2.32.4
+requests 2.19.0  PYSEC-2026-2275 2.33.0
+requests 2.19.0  PYSEC-2026-1873 2.32.0
+requests 2.19.0  PYSEC-2026-1872 2.32.4
+requests 2.19.0  PYSEC-2026-2275 2.33.0
+idna     2.7     PYSEC-2024-60   3.7
+idna     2.7     PYSEC-2024-60   3.7
+idna     2.7     PYSEC-2026-215  3.15
+idna     2.7     PYSEC-2026-215  3.15
+urllib3  1.23    PYSEC-2019-133  1.24.2
+urllib3  1.23    PYSEC-2019-132  1.24.3
+urllib3  1.23    PYSEC-2020-148  1.25.9
+urllib3  1.23    PYSEC-2019-133  1.24.2
+urllib3  1.23    PYSEC-2020-148  1.25.9
+urllib3  1.23    PYSEC-2019-132  1.24.3
+urllib3  1.23    PYSEC-2026-1995 1.26.19,2.2.2
+urllib3  1.23    PYSEC-2023-192  1.26.17,2.0.6
+urllib3  1.23    PYSEC-2023-192  1.26.17,2.0.6
+urllib3  1.23    PYSEC-2023-207  1.24.2
+urllib3  1.23    PYSEC-2023-212  1.26.18,2.0.7
+urllib3  1.23    PYSEC-2023-207  1.24.2
+urllib3  1.23    PYSEC-2023-212  1.26.18,2.0.7
+urllib3  1.23    PYSEC-2026-1999 2.5.0
+urllib3  1.23    PYSEC-2026-1994 2.6.0
+urllib3  1.23    PYSEC-2026-1996 2.6.3
+urllib3  1.23    PYSEC-2026-141  2.7.0
+urllib3  1.23    PYSEC-2026-141  2.7.0
+urllib3  1.23    PYSEC-2026-1999 2.5.0
+urllib3  1.23    PYSEC-2026-1995 1.26.19,2.2.2
+urllib3  1.23    PYSEC-2026-1994 2.6.0
+urllib3  1.23    PYSEC-2026-1996 2.6.3
+urllib3  1.23    PYSEC-2026-4177 2.8.0
+pip-audit exit code: 1 (1 = vulnerabilities found, so the CI job would fail)
