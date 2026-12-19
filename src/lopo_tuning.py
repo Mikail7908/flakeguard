@@ -145,7 +145,7 @@ def plot(results: dict) -> None:
     ax.set_yticks(y, names, fontsize=9)
     ax.set_xlim(0, max(max(f_tuned), max(pr_auc), max(f_fixed)) * 1.25)
     ax.axvline(results["n_flaky"] / results["n_tests"], color="#555", ls=":", lw=1)
-    ax.text(results["n_flaky"] / results["n_tests"], -0.9, " chance PR-AUC", fontsize=7.5, color="#555")
+    ax.text(results["n_flaky"] / results["n_tests"], len(names) - 0.55, " chance PR-AUC (3.6%)", fontsize=7.5, color="#555")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     fig.suptitle("Unseen projects (leave-one-project-out, 27 projects): what helps?", fontsize=12)
