@@ -33,4 +33,4 @@ tests/test_guard.py::test_prompt_fences_code_as_data_with_unforgeable_nonce PASS
 tests/test_guard.py::test_code_cannot_close_the_fence PASSED                                           [ 96%]
 tests/test_guard.py::test_file_name_is_sanitised PASSED                                                [100%]
 
-============================================= 28 passed in 0.28s =============================================
+============================================= 28 passed in 0.22s =============================================

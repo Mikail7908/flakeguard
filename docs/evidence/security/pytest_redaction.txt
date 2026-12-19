@@ -23,4 +23,4 @@ tests/test_redact.py::test_ordinary_test_code_is_left_alone PASSED              
 tests/test_redact.py::test_prompt_is_built_from_redacted_text_only PASSED                              [ 94%]
 tests/test_redact.py::test_entropy_helper PASSED                                                       [100%]
 
-============================================= 18 passed in 0.29s =============================================
+============================================= 18 passed in 0.23s =============================================
