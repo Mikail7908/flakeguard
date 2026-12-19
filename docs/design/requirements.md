@@ -1,6 +1,6 @@
 # FlakeGuard requirements
 
-Version 2 of the requirements. Version 1 is what was pitched in Assessment 001; version 2 records what changed for 002 and why. The reasoning behind each change is traced in [CHANGELOG-design.md](CHANGELOG-design.md).
+Version 2 of the requirements. Version 1 is what was pitched in Assessment 001; version 2 records what changed for 002 and why. Version 1, reconstructed from the pitch, is in [requirements-v1.md](requirements-v1.md). The reasoning behind each change is traced in [CHANGELOG-design.md](CHANGELOG-design.md).
 
 **Source key**
 
@@ -25,7 +25,7 @@ Version 2 of the requirements. Version 1 is what was pitched in Assessment 001; 
 | FR-4 | Train each organisation's model on the public corpus plus that organisation's own labelled tests (warm start). | P, R | v2 changed | v1 stated this as an intention. Leave-one-project-out F1 of 0.05 makes it a requirement that must be measured. | 002 ([#3](https://github.com/Mikail7908/flakeguard/issues/3)) |
 | FR-5 | For each flagged test, give a likely root-cause category, the evidence in the code, a suggested fix and a draft pull-request comment. | P | v1 | | Prototype |
 | FR-6 | Run triage on a self-hosted small code model. A hosted frontier model is optional and off by default. | F | v2 changed | v1 assumed a frontier model. A small coding model costs less, uses less energy and keeps code in-house. | 002 ([#4](https://github.com/Mikail7908/flakeguard/issues/4)) |
-| FR-7 | Remove secrets and personal data from test source before any prompt is built. | S | v2 new | v1 relied on a supplier agreement alone. | 002 ([#5](https://github.com/Mikail7908/flakeguard/issues/5)) |
+| FR-7 | Remove secrets and personal data from test source before any prompt is built. | S | v2 new | v1 relied on supplier terms or self-hosting and had no redaction step. | 002 ([#5](https://github.com/Mikail7908/flakeguard/issues/5)) |
 | FR-8 | Accept model output only if it matches the schema; mark anything else "needs human review". | S | v2 new | Test code is untrusted input to the model and can carry instructions. | 002 ([#6](https://github.com/Mikail7908/flakeguard/issues/6)) |
 | FR-9 | Recommend quarantine for a person to decide. FlakeGuard never disables a test or applies a fix itself, and quarantined tests keep running. | P, S | v2 changed | v1 covered quarantine only; v2 extends the rule to generated fixes. | 002 ([#6](https://github.com/Mikail7908/flakeguard/issues/6)) |
 | FR-10 | Replace developer identities in CI history with keyed pseudonyms at ingestion. | S | v2 new | CI history names the people who commit and trigger builds; prediction does not need them. | 002 ([#7](https://github.com/Mikail7908/flakeguard/issues/7)) |
@@ -38,7 +38,7 @@ Version 2 of the requirements. Version 1 is what was pitched in Assessment 001; 
 |---|---|---|---|---|---|---|
 | NFR-1 | Accuracy (known projects) | Precision of at least 0.70 on the organisation's own code. Current 10-fold cross-validation: precision 0.78, recall 0.65, F1 0.71. | P, R | v1 | This is the pilot's go/no-go gate. | Prototype |
 | NFR-2 | Accuracy (new projects) | Report leave-one-project-out and warm-start precision, recall and F1. Provisional target: F1 of at least 0.25 with no more than 20% of a project's tests labelled, against 0.05 cold start. A miss is reported, not hidden. | R | v2 new | v1 had no measure for unseen projects. | 002 ([#3](https://github.com/Mikail7908/flakeguard/issues/3)) |
-| NFR-3 | Privacy | No source code, secret or personal data leaves the organisation in the default configuration. | P, F, S | v2 changed | v1 kept CI data in-house but sent flagged test source to a third party. | 002 ([#4](https://github.com/Mikail7908/flakeguard/issues/4), [#5](https://github.com/Mikail7908/flakeguard/issues/5)) |
+| NFR-3 | Privacy | No source code, secret or personal data leaves the organisation in the default configuration. | P, F, S | v2 changed | v1 kept CI data in-house but sent flagged test source to a third-party model. | 002 ([#4](https://github.com/Mikail7908/flakeguard/issues/4), [#5](https://github.com/Mikail7908/flakeguard/issues/5)) |
 | NFR-4 | Privacy | No developer name, email or username appears in features, model files, logs or the dashboard. Pseudonymised data is still treated as personal data ([ICO guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/pseudonymisation/)). | S | v2 new | | 002 ([#7](https://github.com/Mikail7908/flakeguard/issues/7)) |
 | NFR-5 | Security | Each High or Critical threat in the threat model has a mitigation with a repeatable test. | S | v2 new | 001 feedback found mitigations were treated inconsistently. | 002 ([#5](https://github.com/Mikail7908/flakeguard/issues/5), [#6](https://github.com/Mikail7908/flakeguard/issues/6), [#7](https://github.com/Mikail7908/flakeguard/issues/7)) |
 | NFR-6 | Security | The triage service listens on localhost only and holds no credentials to change source code or CI. | S | v2 new | | 002 ([#4](https://github.com/Mikail7908/flakeguard/issues/4)) |

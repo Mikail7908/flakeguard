@@ -1,17 +1,17 @@
 # FlakeGuard user stories
 
-Priority uses MoSCoW: **Must** (the proof of concept fails without it), **Should**, **Could**, **Won't** (not in this release). Requirement IDs refer to [requirements.md](requirements.md). The criteria below are the definition of done, not a record of what has passed.
+Priority uses MoSCoW: **Must** (the proof of concept fails without it), **Should**, **Could**, **Won't** (not in this release). Requirement IDs refer to [requirements.md](requirements.md). The criteria below are the definition of done, not a record of what has passed. The version column shows whether the need was already in the 001 pitch (*v1*, reconstructed) or added in *v2*.
 
-| ID | Role | Priority | Requirements |
-|---|---|---|---|
-| US-1 | Developer | Must | FR-2, FR-3, FR-11 |
-| US-2 | Developer | Must | FR-5, FR-8, FR-9 |
-| US-3 | Tech lead | Must | FR-9, FR-11 |
-| US-4 | Tech lead | Should | FR-12 |
-| US-5 | Platform engineer | Must | FR-4, NFR-2 |
-| US-6 | Platform engineer | Must | FR-6, NFR-7, NFR-8 |
-| US-7 | Security reviewer | Must | FR-7, FR-8, NFR-3, NFR-5 |
-| US-8 | Security reviewer | Should | FR-10, NFR-4 |
+| ID | Role | Priority | Requirements | Version |
+|---|---|---|---|---|
+| US-1 | Developer | Must | FR-2, FR-3, FR-11 | v1 |
+| US-2 | Developer | Must | FR-5, FR-8, FR-9 | v1, criteria tightened in v2 |
+| US-3 | Tech lead | Must | FR-9, FR-11 | v1 |
+| US-4 | Tech lead | Should | FR-12 | v1 |
+| US-5 | Platform engineer | Must | FR-4, NFR-2 | v1 intent, measured in v2 |
+| US-6 | Platform engineer | Must | FR-6, NFR-7, NFR-8 | v2 |
+| US-7 | Security reviewer | Must | FR-7, FR-8, NFR-3, NFR-5 | v2 |
+| US-8 | Security reviewer | Should | FR-10, NFR-4 | v2 |
 
 ## US-1: See which tests are risky
 
