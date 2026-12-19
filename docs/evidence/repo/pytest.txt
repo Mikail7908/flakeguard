@@ -1,0 +1,16 @@
+$ pytest -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- ~/flakeguard/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: ~/flakeguard
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 4 items
+
+tests/test_common.py::test_load_labels_and_flake_rate PASSED		 [ 25%]
+tests/test_common.py::test_feature_columns_exclude_identifiers_and_labels PASSED [ 50%]
+tests/test_outputs.py::test_metrics_schema PASSED			 [ 75%]
+tests/test_outputs.py::test_cached_triage_matches_schema PASSED 	 [100%]
+
+============================== 4 passed in 1.61s ===============================

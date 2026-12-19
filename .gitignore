@@ -1,0 +1,19 @@
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# downloaded data (fetched by data/get_data.py) and trained model
+data/raw/
+data/*.csv
+outputs/*.joblib
+
+# secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+.DS_Store
