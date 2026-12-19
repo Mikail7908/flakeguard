@@ -22,7 +22,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
 import os
 import sys
@@ -34,7 +33,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-import power
 from guard import Triage, build_prompt, injection_signals, validate_output
 from redact import redact
 
@@ -145,7 +143,7 @@ def api_schema(schema: dict | None = None) -> dict:
     return schema
 
 
-def triage_one(backend, name: str, source: str, measure_power: bool = False, idle_w: float | None = None) -> dict:
+def triage_one(backend, name: str, source: str) -> dict:
     """Run the full redact -> prompt -> model -> validate pipeline for one test file."""
     red = redact(source)
     prompt = build_prompt(name, red.text)
@@ -156,9 +154,7 @@ def triage_one(backend, name: str, source: str, measure_power: bool = False, idl
         "injection_signals": signals,
     }
     try:
-        sampler = power.Sampler() if measure_power else contextlib.nullcontext()
-        with sampler:
-            completion = backend.complete(prompt.system, prompt.user)
+        completion = backend.complete(prompt.system, prompt.user)
     except (urllib.error.URLError, OSError, ValueError) as e:
         record.update(status="error", validation={"passed": False, "errors": [f"model call failed: {e}"]})
         return record
@@ -174,8 +170,6 @@ def triage_one(backend, name: str, source: str, measure_power: bool = False, idl
         prompt_tokens=completion.prompt_tokens,
         output_tokens=completion.output_tokens,
     )
-    if measure_power and sampler.samples:
-        record["power"] = sampler.summary(idle_w)
     if record["status"] == "ok":
         record.update(validation.triage.model_dump())
     elif validation.passed:  # valid but the input tried to steer the model: withhold for a human
@@ -185,7 +179,7 @@ def triage_one(backend, name: str, source: str, measure_power: bool = False, idl
     return record
 
 
-def run(backend, paths: list[Path], measure_power: bool = False) -> dict:
+def run(backend, paths: list[Path]) -> dict:
     results: dict = {"_meta": {
         "backend": backend.name,
         "model": backend.model,
@@ -193,23 +187,15 @@ def run(backend, paths: list[Path], measure_power: bool = False) -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         **backend.info(),
     }}
-    idle_w = None
-    if measure_power:
-        idle_w = power.idle_baseline()
-        results["_meta"]["power"] = {
-            "method": "macOS ioreg AppleSmartBattery PowerTelemetryData.SystemLoad (whole system, mW), 0.5 s samples",
-            "idle_w_median_10s": idle_w}
-        print(f"  idle baseline: {idle_w} W (whole system, 10 s median)")
     for path in paths:
-        record = triage_one(backend, path.name, path.read_text(), measure_power, idle_w)
+        record = triage_one(backend, path.name, path.read_text())
         results[path.name] = record
         mark = {"ok": "✓", "needs-human-review": "⚠", "error": "✗"}[record["status"]]
         detail = (f"{record.get('category')} ({record.get('confidence')})" if "category" in record
                   else "; ".join(record.get("review_reasons") or record["validation"]["errors"]))
         print(f"  {mark} {path.name}: {record['status']} | {detail} | redacted: {record['redaction']['summary']}"
               + (f" | {record['latency_s']:.1f}s, {record['prompt_tokens']}+{record['output_tokens']} tokens"
-                 if record.get("latency_s") is not None else "")
-              + (f", {record['power']['mean_w']} W" if record.get("power") else ""))
+                 if record.get("latency_s") is not None else ""))
     return results
 
 
@@ -221,7 +207,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--host", default=DEFAULT_HOST, help="Ollama URL; must be localhost")
     p.add_argument("--out", type=Path, help="output JSON (default outputs/triage_local.json)")
     p.add_argument("--allow-remote", action="store_true", help="required for --backend anthropic")
-    p.add_argument("--measure-power", action="store_true", help="sample whole-system power (macOS, no sudo)")
     p.add_argument("--show-prompt", action="store_true", help="print the redacted prompt and exit (no model call)")
     p.add_argument("--show-system", action="store_true", help="with --show-prompt, also print the system prompt")
     args = p.parse_args(argv)
@@ -250,10 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         out = args.out or OUT / "triage_local.json"
 
     print(f"Triage with {backend.name}:{backend.model} on {len(paths)} file(s)")
-    if args.measure_power and not power.available():
-        print("Power telemetry not available on this machine; continuing without it.")
-        args.measure_power = False
-    results = run(backend, paths, args.measure_power)
+    results = run(backend, paths)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2) + "\n")
     print(f"Saved {len(paths)} results to {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
