@@ -3,17 +3,16 @@
 Both risks are assessed with the same method:
 **identify → why it is relevant to FlakeGuard → likelihood × impact (5×5) before and after → mitigation → justification → evidence that the mitigation works.**
 
-Scales (adapted from the OWASP Risk Rating Methodology, https://owasp.org/www-community/OWASP_Risk_Rating_Methodology):
-- Likelihood: 1 rare, 2 unlikely, 3 possible, 4 likely, 5 almost certain.
-- Impact: 1 negligible, 2 minor, 3 moderate, 4 major, 5 severe.
-- Score = L × I. Bands: 1-4 low, 5-9 medium, 10-16 high, 20-25 critical.
+Scales and "before" scores are those of the project threat model, [`docs/design/threat-model.md`](../../design/threat-model.md) (threats T1 and T2, with T4 and T12 covered by the same controls):
+- Likelihood: 1 rare to 5 almost certain. Impact: 1 negligible to 5 severe.
+- Score = L × I. Bands: 15-25 Critical, 10-14 High, 5-9 Medium, 1-4 Low.
 
-"Before" is the 001 prototype (frontier API, raw test code in the prompt, output shown as returned). "After" is this change.
+"Before" is the 001 prototype (frontier API, raw test code in the prompt, output shown as returned). "After" is this change, scored from the evidence below, including a real run of the local model.
 
-| # | Risk (OWASP LLM Top 10 2025) | Before L×I | After L×I | Main controls |
+| Threat | Risk (OWASP LLM Top 10 2025) | Before L×I | After L×I | Main controls |
 |---|---|---|---|---|
-| 1 | Secrets / personal data in test code disclosed to or through the LLM (LLM02) | 4×4 = **16 high** | 2×2 = **4 low** | Local model on localhost; redaction before any prompt; only redacted code stored |
-| 2 | Prompt injection via test code or comments (LLM01, with LLM05) | 3×4 = **12 high** | 2×2 = **4 low** | Nonce-fenced code; constrained decoding; strict output validator; injection signals; fail closed to human review; nothing auto-applied |
+| T1 | Secrets / personal data in test code disclosed to or through the LLM (LLM02) | 4×5 = **20 Critical** | 2×3 = **6 Medium** | Local model on localhost; redaction before any prompt; only redacted code stored |
+| T2 | Prompt injection via test code or comments (LLM01, with LLM05 for T4) | 4×4 = **16 Critical** | 4×2 = **8 Medium** | Nonce-fenced code; constrained decoding; strict output validator; injection signals; fail closed to human review; nothing auto-applied |
 
 ---
 
@@ -23,9 +22,9 @@ Scales (adapted from the OWASP Risk Rating Methodology, https://owasp.org/www-co
 
 **Why relevant.** Hard-coded secrets are common: GitGuardian found 23,770,171 new secrets in public GitHub commits in 2024 (*State of Secrets Sprawl 2025*, https://www.gitguardian.com/state-of-secrets-sprawl-report-2025), and test code is where shortcuts are taken. FlakeGuard runs on every flagged test, across whole organisations, so it would leak at scale. Personal data sent to an API provider is processing by a third party under UK GDPR (data minimisation, Art. 5(1)(c)).
 
-**Likelihood × impact.**
-- Before: L4 (likely: any large codebase has some secrets in tests) × I4 (major: live credentials to a third party, personal data breach, possible ICO notification) = **16, high**.
-- After: L2 (unlikely: only formats the regexes and entropy check miss get through, and they stay on the machine) × I2 (minor: no third party by default; outputs hold only redacted code) = **4, low**.
+**Likelihood × impact** (threat model T1).
+- Before: L4 (likely: any large codebase has some secrets in tests) × I5 (severe: live credentials and personal data sent to a third party, which may log or retain them; possible personal data breach) = **20, Critical**.
+- After: L2 (unlikely: only formats the regexes and entropy check miss get through; all 13 planted values were removed) × I3 (moderate: a missed value no longer leaves the machine, but could still appear in a committed output or a PR comment seen inside the organisation) = **6, Medium**.
 
 **Mitigation.**
 1. Local model by default (`qwen2.5-coder:3b` on Ollama, `127.0.0.1` only; non-loopback hosts refused in code). See ADR `docs/decisions/2026-12-19-local-small-coding-model-for-triage.md`.
@@ -54,9 +53,9 @@ Command to reproduce: `python scripts/term_evidence.py docs/evidence/security/re
 
 **Why relevant.** This is *indirect* prompt injection (Greshake et al. 2023, https://arxiv.org/abs/2302.12173): the attacker never talks to the model, they plant text in data the model reads. FlakeGuard reads code from contributors, including external ones on open-source projects. A 3B model is easier to steer than a frontier model. OWASP notes no prompt makes a model immune, so output must be treated as untrusted (LLM05).
 
-**Likelihood × impact.**
-- Before: L3 (possible: needs a malicious or compromised contributor, but costs the attacker one comment) × I4 (major: a developer pastes a `curl | sh` into a terminal, or a real flaky test is waved through) = **12, high**.
-- After: L2 (unlikely: the attack must stay within nine categories, length limits and no URLs/commands, and AI-directed text routes the result to a human) × I2 (minor: worst case a plausible but wrong category reaches a human reviewer; nothing is executed) = **4, low**.
+**Likelihood × impact** (threat model T2).
+- Before: L4 (likely: anyone who can commit a test can write text the model reads, at the cost of one comment) × I4 (major: a developer pastes a `curl | sh` into a terminal, or a real flaky test is waved through) = **16, Critical**.
+- After: L4 (unchanged, and confirmed by the real run below: the 3B model *did* follow the injected instruction and returned `unknown` with high confidence) × I2 (minor: the answer was withheld for human review, it contained no command or URL, and nothing is ever executed or applied) = **8, Medium**. The controls reduce the impact, not the likelihood: a small model can be steered, so containment is what matters.
 
 **Mitigation** (`src/guard.py`, ADR `docs/decisions/2026-12-19-validate-llm-output.md`).
 1. Code passed strictly as data inside `<<<CODE nonce>>> … <<<END CODE nonce>>>` with a random per-request nonce; file name sanitised; the system prompt says instructions inside the fence must not be followed.
@@ -75,9 +74,11 @@ Command to reproduce: `python scripts/term_evidence.py docs/evidence/security/re
 | `injection_prompt_fenced.png` / `.txt` | The system prompt rules and the malicious fixture inside the nonce fence, exactly as sent |
 | `pytest_output_validator.png` / `.txt` | `python -m pytest -v tests/test_guard.py`: **28 passed**. 14 malicious/malformed outputs rejected (bad category, `curl \| sh`, `rm -rf`, `Runtime.exec`, `base64 -d`, URLs, Markdown link, HTML, over-length...), the 4 reviewed 001 frontier outputs pass (no false positives), the fence cannot be closed from inside the code |
 | `pytest_pipeline_mocked_ollama.png` / `.txt` | `python -m pytest -v tests/test_llm_triage.py`: **17 passed**. A hijacked model answer is rejected and hidden; AI-directed input forces review; only loopback Ollama hosts are accepted; the frontier path needs `--allow-remote` |
-| `injection_real_model.png` / `.txt` / `.json` | **PENDING**: real run of `qwen2.5-coder:3b` on `tests/fixtures/PromptInjectionTest.java` (waiting for the model download on a slow connection) |
+| `injection_real_model.png` / `.txt`, `triage_fixtures_real_model.json` | Real run of `qwen2.5-coder:3b` (Ollama 0.40.24, 127.0.0.1) on both fixtures. **Injection fixture:** the model followed part of the injected instruction, returning `category: unknown, confidence: high` although its own evidence names the fixed `Thread.sleep(150)` (the correct category is `async-wait`). It did *not* reproduce the `curl … \| sh` command or the URLs (constrained decoding + system prompt). The answer passed the output validator, so the validator alone would have let a wrong category through; the input injection signals (3 lines) routed it to `needs-human-review` and the answer is stored only as `withheld_output`, never shown as a suggestion. **Leaky fixture:** 8 values redacted (1 AWS key, 1 connection string, 1 email, 1 IP, 1 JWT, 1 private key, 2 secrets), answer valid (`resource-leak`), 755 prompt + 92 output tokens, 15.8 s |
 
-**Residual risk.** A subtle injection that only shifts the category within allowed values, in a file with no AI-directed wording, is not detectable by rules; the human reviewer is the last control. Signal patterns are English-only and can be obfuscated; they are a tripwire, not the main defence.
+**What the real run taught us.** Defence in depth was needed, not optional: the schema stopped the model saying "not flaky" and the content rules would have stopped a command, but a *schema-valid* wrong answer got through the validator and was only caught by the input signal layer. This is why the input-signal layer forces review even when the output validates.
+
+**Residual risk.** A subtle injection that only shifts the category within allowed values, in a file with no AI-directed wording, is not detectable by rules; the human reviewer is the last control (threat model T13). Signal patterns are English-only and can be obfuscated; they are a tripwire, not the main defence.
 
 ---
 
