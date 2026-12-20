@@ -29,8 +29,17 @@ ASSUMPTIONS = {
         "Google (2025) median Gemini Apps text prompt 0.24 Wh, https://arxiv.org/abs/2508.15734",
         "Epoch AI (2025) ~0.3 Wh per typical GPT-4o query, https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use"],
         "note": "No published per-query figure for Claude; these are comparable frontier-model estimates incl. data-centre overhead."},
-    "local_energy": "Measured: (mean whole-system power during the model call - 10 s idle baseline) x latency, "
-                    "from macOS ioreg PowerTelemetryData.SystemLoad (src/power.py). Laptop on battery.",
+    "local_energy": "Measured with scripts/energy_window.py: (time-weighted mean whole-system power over a ~5 min "
+                    "sustained triage loop - mean over a ~5 min idle window) x load seconds / calls, from macOS "
+                    "ioreg PowerTelemetryData.SystemLoad (refreshes every ~25-60 s, so only window averages are "
+                    "meaningful). On charger. Other apps were running, which adds noise to both windows.",
+    "local_energy_cross_check": {"m2_gpu_package_w": 13.5, "laptop_idle_avg_w": 6.7, "laptop_load_avg_w": 30.9,
+        "sources": ["Notebookcheck (2022-06-28) The new Apple M2 requires an active cooling solution and is even "
+                    "slightly throttled in the MacBook Pro 13, https://www.notebookcheck.net/The-new-Apple-M2-requires-"
+                    "an-active-cooling-solution-and-is-even-slightly-throttled-in-the-MacBook-Pro-13.632092.0.html",
+                    "Notebookcheck (2022-06-22) Apple MacBook Pro 13 2022 M2 Laptop Review, https://www.notebookcheck.net/"
+                    "Apple-MacBook-Pro-13-2022-M2-Laptop-Review-Debut-for-the-new-Apple-M2.631003.0.html"],
+        "method": "estimate = M2 GPU package power (13.5 W) x mean latency, i.e. GPU-bound inference above idle"},
     "electricity_gbp_per_kwh": None,  # filled in from ELECTRICITY below
 }
 ELECTRICITY = {"gbp_per_kwh": 0.3269,
@@ -51,7 +60,7 @@ def tests_of(results: dict) -> list[str]:
 def summarise(local_path: Path, frontier: dict) -> dict:
     local = load(local_path)
     meta = local.get("_meta", {})
-    rows, latencies, p_tok, o_tok, energy = [], [], [], [], []
+    rows, latencies, p_tok, o_tok = [], [], [], []
     for name in tests_of(local):
         r = local[name]
         f = frontier.get(name, {})
@@ -65,29 +74,44 @@ def summarise(local_path: Path, frontier: dict) -> dict:
             "latency_s": r.get("latency_s"),
             "prompt_tokens": r.get("prompt_tokens"),
             "output_tokens": r.get("output_tokens"),
-            "energy_wh_above_idle": (r.get("power") or {}).get("energy_wh_above_idle"),
-            "mean_w": (r.get("power") or {}).get("mean_w"),
         }
         rows.append(row)
         if frontier_cat:  # only the 4 shared examples count towards cost/latency stats
-            for lst, key in ((latencies, "latency_s"), (p_tok, "prompt_tokens"), (o_tok, "output_tokens"),
-                             (energy, "energy_wh_above_idle")):
+            for lst, key in ((latencies, "latency_s"), (p_tok, "prompt_tokens"), (o_tok, "output_tokens")):
                 if row[key] is not None:
                     lst.append(row[key])
     compared = [r for r in rows if r["agree"] is not None]
+    tag = (meta.get("model") or "").split(":")[-1]
+    energy_file = ROOT / f"docs/evidence/llm/energy_{tag}.json"
+    window = load(energy_file) if energy_file.exists() else None
+    stability = {}
+    if window:
+        for name, counts in window["categories_per_file"].items():
+            frontier_cat = frontier.get(name, {}).get("category")
+            total = sum(counts.values())
+            stability[name] = {"calls": total, "categories": counts,
+                               "share_matching_frontier": round(sum(v for k, v in counts.items()
+                                                                    if frontier_cat and k.startswith(frontier_cat + " "))
+                                                                / total, 2) if frontier_cat else None}
     return {
         "file": str(local_path.relative_to(ROOT)) if local_path.is_relative_to(ROOT) else local_path.name,
         "model": meta.get("model"),
         "model_size_bytes": meta.get("model_size_bytes"),
         "model_details": meta.get("model_details"),
-        "idle_w": (meta.get("power") or {}).get("idle_w_median_10s"),
+        "energy_window": {k: window[k] for k in ("calls", "power_above_idle_w", "energy_wh_per_call",
+                                                 "energy_wh_per_call_sem", "latency_s_mean", "latency_s_stdev")}
+                         | {"idle_w": window["idle"]["mean_w"], "load_w": window["load"]["mean_w"],
+                            "telemetry_updates": [window["idle"]["telemetry_updates"], window["load"]["telemetry_updates"]]}
+                         if window else None,
+        "stability_across_repeated_calls": stability,
         "rows": rows,
         "category_agreement": f"{sum(r['agree'] for r in compared)}/{len(compared)}" if compared else None,
         "latency_s_mean": round(statistics.mean(latencies), 2) if latencies else None,
         "latency_s_max": max(latencies) if latencies else None,
         "prompt_tokens_mean": round(statistics.mean(p_tok)) if p_tok else None,
         "output_tokens_mean": round(statistics.mean(o_tok)) if o_tok else None,
-        "energy_wh_per_test_mean": round(statistics.mean(energy), 4) if energy else None,
+        "energy_wh_per_test_mean": window["energy_wh_per_call"] if window else None,
+        "energy_wh_cross_check_cited": round(13.5 * statistics.mean(latencies) / 3600, 4) if latencies else None,
     }
 
 
@@ -118,19 +142,27 @@ def main(paths: list[str]) -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=2) + "\n")
 
-    print("Per test (4 examples shared with the 001 frontier output):")
+    print("Single run (outputs/triage_local*.json) vs the cached 001 frontier output:")
     for s in locals_:
-        print(f"\n  {s['model']}  ({(s['model_size_bytes'] or 0) / 1e9:.2f} GB on disk, idle {s['idle_w']} W)")
-        print(f"  {'test':30} {'local':22} {'frontier':22} {'agree':5} {'latency':>8} {'tokens in+out':>14} {'Wh>idle':>8}")
+        ew = s["energy_window"] or {}
+        print(f"\n  {s['model']}  ({(s['model_size_bytes'] or 0) / 1e9:.2f} GB on disk)")
+        print(f"  {'test':30} {'local':22} {'frontier':22} {'agree':5} {'latency':>8} {'tokens in+out':>14} {'repeat match':>12}")
         for r in s["rows"]:
             agree = {True: "yes", False: "NO", None: "-"}[r["agree"]]
             local_cat = r["local_category"] or r["status"]
             toks = f"{r['prompt_tokens']}+{r['output_tokens']}" if r["prompt_tokens"] else "-"
             lat = f"{r['latency_s']:.1f}s" if r["latency_s"] is not None else "-"
-            wh = f"{r['energy_wh_above_idle']:.4f}" if r["energy_wh_above_idle"] is not None else "-"
-            print(f"  {r['test']:30} {local_cat:22} {str(r['frontier_category'] or '-'):22} {agree:5} {lat:>8} {toks:>14} {wh:>8}")
-        print(f"  category agreement {s['category_agreement']}, mean latency {s['latency_s_mean']} s, "
-              f"mean energy {s['energy_wh_per_test_mean']} Wh/test, electricity £{s.get('electricity_cost_gbp_per_test')}/test")
+            st = s["stability_across_repeated_calls"].get(r["test"], {})
+            rep = (f"{st['share_matching_frontier']:.0%} of {st['calls']}" if st.get("share_matching_frontier") is not None
+                   else "-")
+            print(f"  {r['test']:30} {local_cat:22} {str(r['frontier_category'] or '-'):22} {agree:5} {lat:>8} {toks:>14} {rep:>12}")
+        print(f"  category agreement {s['category_agreement']} (single run); mean latency {s['latency_s_mean']} s")
+        if ew:
+            print(f"  energy window: idle {ew['idle_w']} W, load {ew['load_w']} W over {ew['calls']} calls "
+                  f"(telemetry updates idle/load {ew['telemetry_updates']}) -> {ew['energy_wh_per_call']} Wh/call "
+                  f"+/- {ew['energy_wh_per_call_sem']} (1 SE)")
+        print(f"  cross-check (cited M2 GPU 13.5 W x mean latency): {s['energy_wh_cross_check_cited']} Wh/call; "
+              f"electricity at measured energy: £{s.get('electricity_cost_gbp_per_test')}/call")
     print(f"\n  frontier (estimated): {est['input_tokens_est']} in + >={est['output_tokens_est_lower_bound']} out tokens, "
           f"${est['cost_usd_per_test']} (£{est['cost_gbp_per_test']}) per test, "
           f"{est['energy_wh_per_test_range'][0]}-{est['energy_wh_per_test_range'][1]} Wh per query (cited)")
