@@ -44,6 +44,8 @@ DEFAULT_MODEL = "qwen2.5-coder:3b"
 DEFAULT_HOST = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
 FRONTIER_MODEL = "claude-sonnet-5-5"  # model that produced the cached outputs/triage.json (001)
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+MAX_SOURCE_CHARS = 20_000  # a flaky test is tens of lines; larger inputs are refused (OWASP LLM10)
+MAX_OUTPUT_TOKENS = 512    # the JSON answer needs ~150 tokens
 
 
 def is_loopback(url: str) -> bool:
@@ -98,7 +100,7 @@ class OllamaBackend:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "format": Triage.model_json_schema(),  # constrained decoding to the schema
             "stream": False,
-            "options": {"temperature": 0, "seed": 42, "num_ctx": 4096},
+            "options": {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": MAX_OUTPUT_TOKENS},
         })
         return Completion(text=body.get("message", {}).get("content", ""),
                           latency_s=round(time.perf_counter() - start, 3),
@@ -121,7 +123,7 @@ class AnthropicBackend:
     def complete(self, system: str, user: str) -> Completion:
         start = time.perf_counter()
         response = self.client.messages.create(
-            model=self.model, max_tokens=1024, system=system,
+            model=self.model, max_tokens=MAX_OUTPUT_TOKENS, system=system,
             messages=[{"role": "user", "content": user}],
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": api_schema()}},
         )
@@ -145,6 +147,10 @@ def api_schema(schema: dict | None = None) -> dict:
 
 def triage_one(backend, name: str, source: str) -> dict:
     """Run the full redact -> prompt -> model -> validate pipeline for one test file."""
+    if len(source) > MAX_SOURCE_CHARS:
+        return {"source": "", "status": "error", "redaction": {"count": 0, "by_type": {}, "summary": "not processed"},
+                "injection_signals": [],
+                "validation": {"passed": False, "errors": [f"input too large ({len(source)} chars > {MAX_SOURCE_CHARS})"]}}
     red = redact(source)
     prompt = build_prompt(name, red.text)
     signals = injection_signals(red.text)

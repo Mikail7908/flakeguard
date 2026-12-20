@@ -71,6 +71,7 @@ def test_request_is_local_schema_constrained_and_deterministic(fake_ollama):
     assert body["model"] == "qwen2.5-coder:3b"
     assert body["format"]["properties"]["category"]["enum"][0] == "async-wait"
     assert body["options"]["temperature"] == 0 and body["stream"] is False
+    assert body["options"]["num_predict"] == llm_triage.MAX_OUTPUT_TOKENS
     assert body["messages"][0]["role"] == "system"
 
 
@@ -142,3 +143,10 @@ def test_api_schema_drops_length_keywords_only():
     assert schema["additionalProperties"] is False
     assert "async-wait" in schema["properties"]["category"]["enum"]
 
+
+
+def test_oversized_input_is_refused_without_a_model_call(fake_ollama):
+    calls, _ = fake_ollama
+    record = triage_one(OllamaBackend(), "Huge.java", "x" * (llm_triage.MAX_SOURCE_CHARS + 1))
+    assert record["status"] == "error" and "too large" in record["validation"]["errors"][0]
+    assert not any(url.endswith("/api/chat") for url, _ in calls)
