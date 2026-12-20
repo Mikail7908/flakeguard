@@ -1,0 +1,7 @@
+$ python src/llm_triage.py
+Triage with ollama:qwen2.5-coder:3b on 4 file(s)
+  ✓ CacheRegistryTest.java: ok | concurrency (high) | redacted: nothing to redact | 17.6s, 565+120 tokens
+  ✓ ExchangeRateClientTest.java: ok | time (high) | redacted: nothing to redact | 17.5s, 550+119 tokens
+  ✓ OrderServiceTest.java: ok | async-wait (high) | redacted: nothing to redact | 18.6s, 553+150 tokens
+  ✓ TokenExpiryTest.java: ok | time (high) | redacted: nothing to redact | 16.2s, 551+150 tokens
+Saved 4 results to outputs/triage_local.json

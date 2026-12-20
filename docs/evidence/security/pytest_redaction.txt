@@ -1,0 +1,26 @@
+$ python -m pytest -v -p no:cacheprovider tests/test_redact.py
+============================================ test session starts =============================================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- flakeguard/.venv/bin/python
+rootdir: flakeguard
+collecting ... collected 18 items
+
+tests/test_redact.py::test_fixture_really_contains_the_planted_values PASSED                           [  5%]
+tests/test_redact.py::test_outgoing_prompt_contains_no_planted_secret PASSED                           [ 11%]
+tests/test_redact.py::test_placeholders_tell_the_model_what_was_removed PASSED                         [ 16%]
+tests/test_redact.py::test_each_pattern[String pw = "x"; String password = "correct-horse-battery";-correct-horse-battery] PASSED [ 22%]
+tests/test_redact.py::test_each_pattern[conn = connect("mongodb://admin:s3cr3tpass@db.internal:27017/app");-s3cr3tpass] PASSED [ 27%]
+tests/test_redact.py::test_each_pattern[url = "jdbc:mysql://db:3306/app?user=root&password=toor123";-toor123] PASSED [ 33%]
+tests/test_redact.py::test_each_pattern[client.setApiKey("AIzaSyFAKE-fake_fake-FAKE-fake-0123456");-AIzaSyFAKE-fake_fake-FAKE-fake-0123456] PASSED [ 38%]
+tests/test_redact.py::test_each_pattern[headers.put("Authorization", "Bearer abcdefghijklmnop0123456789");-abcdefghijklmnop0123456789] PASSED [ 44%]
+tests/test_redact.py::test_each_pattern[String gh = "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";-ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 50%]
+tests/test_redact.py::test_each_pattern[String slack = "xoxb-0000000000-fakefakefake";-xoxb-0000000000-fakefakefake] PASSED [ 55%]
+tests/test_redact.py::test_each_pattern[String k = "sk-ant-api03-FAKEfakeFAKEfakeFAKE0000";-sk-ant-api03-FAKEfakeFAKEfakeFAKE0000] PASSED [ 61%]
+tests/test_redact.py::test_each_pattern[String blob = "q8Zr3Tw6Nc1Hd5Js0YeK7mVb4Lp2x9fQ";-q8Zr3Tw6Nc1Hd5Js0YeK7mVb4Lp2x9fQ] PASSED [ 66%]
+tests/test_redact.py::test_each_pattern[notify("alice.smith+ci@example.org");-alice.smith+ci@example.org] PASSED [ 72%]
+tests/test_redact.py::test_each_pattern[bind("fe80:0000:0000:0000:0204:61ff:fe9d:f156");-fe80:0000:0000:0000:0204:61ff:fe9d:f156] PASSED [ 77%]
+tests/test_redact.py::test_same_value_gets_same_placeholder PASSED                                     [ 83%]
+tests/test_redact.py::test_ordinary_test_code_is_left_alone PASSED                                     [ 88%]
+tests/test_redact.py::test_prompt_is_built_from_redacted_text_only PASSED                              [ 94%]
+tests/test_redact.py::test_entropy_helper PASSED                                                       [100%]
+
+============================================= 18 passed in 0.23s =============================================

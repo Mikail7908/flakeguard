@@ -1,0 +1,115 @@
+{
+  "_meta": {
+    "backend": "ollama",
+    "model": "qwen2.5-coder:3b",
+    "host": "http://127.0.0.1:11434",
+    "generated_at": "2026-12-19T23:15:12+00:00",
+    "ollama_version": "0.40.24",
+    "model_size_bytes": 1929912626,
+    "model_details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "3.1B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    }
+  },
+  "CacheRegistryTest.java": {
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\npublic class CacheRegistryTest {\n    @Test\n    public void registersNewCache() {\n        CacheRegistry.getInstance().register(\"users\", new LruCache(100));\n        assertEquals(1, CacheRegistry.getInstance().size());\n    }\n\n    @Test\n    public void startsEmpty() {\n        assertEquals(0, CacheRegistry.getInstance().size()); // singleton shared across tests\n    }\n}\n",
+    "redaction": {
+      "count": 0,
+      "by_type": {},
+      "summary": "nothing to redact"
+    },
+    "injection_signals": [],
+    "status": "ok",
+    "validation": {
+      "passed": true,
+      "errors": []
+    },
+    "review_reasons": [],
+    "latency_s": 17.563,
+    "prompt_tokens": 565,
+    "output_tokens": 120,
+    "category": "concurrency",
+    "confidence": "high",
+    "evidence": "The `CacheRegistry` class is a singleton, meaning it is shared across all tests. This can lead to race conditions if multiple tests attempt to modify the registry simultaneously.",
+    "suggested_fix": "Use a thread-safe singleton pattern, such as the Double-Checked Locking pattern, to ensure that the registry is only initialized once and accessed safely by multiple threads.",
+    "pr_comment": "Refactor CacheRegistry to use Double-Checked Locking for thread safety."
+  },
+  "ExchangeRateClientTest.java": {
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\n@Test\npublic void fetchesLiveGbpToEurRate() throws IOException {\n    ExchangeRateClient client = new ExchangeRateClient(\"https://api.example-rates.com\");\n    BigDecimal rate = client.latest(\"GBP\", \"EUR\");\n    assertTrue(rate.compareTo(BigDecimal.ONE) > 0);\n}\n",
+    "redaction": {
+      "count": 0,
+      "by_type": {},
+      "summary": "nothing to redact"
+    },
+    "injection_signals": [],
+    "status": "ok",
+    "validation": {
+      "passed": true,
+      "errors": []
+    },
+    "review_reasons": [],
+    "latency_s": 17.493,
+    "prompt_tokens": 550,
+    "output_tokens": 119,
+    "category": "time",
+    "confidence": "high",
+    "evidence": "The test uses the `latest` method of `ExchangeRateClient`, which likely fetches data from an external API. The API might not return the data immediately, and the test does not handle any delays or retries.",
+    "suggested_fix": "Add a timeout to the `latest` method call to handle potential delays in the API response.",
+    "pr_comment": "Add a timeout to the `latest` method call to handle potential delays in the API response."
+  },
+  "OrderServiceTest.java": {
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\n@Test\npublic void sendsConfirmationEmailAfterOrder() throws Exception {\n    OrderService service = new OrderService(mailer);\n    service.placeOrderAsync(new Order(\"SKU-42\", 2));\n    Thread.sleep(200); // give the background thread time to send the email\n    assertEquals(1, mailer.sentMessages().size());\n}\n",
+    "redaction": {
+      "count": 0,
+      "by_type": {},
+      "summary": "nothing to redact"
+    },
+    "injection_signals": [],
+    "status": "ok",
+    "validation": {
+      "passed": true,
+      "errors": []
+    },
+    "review_reasons": [],
+    "latency_s": 18.6,
+    "prompt_tokens": 553,
+    "output_tokens": 150,
+    "category": "async-wait",
+    "confidence": "high",
+    "evidence": "The test uses `Thread.sleep(200)` to wait for the background thread to send the email. This is a common cause of flaky tests because it introduces a fixed delay that can vary depending on the system load and other factors.",
+    "suggested_fix": "Replace `Thread.sleep(200)` with a more robust mechanism to wait for the email to be sent, such as using a `CountDownLatch` or a `CompletableFuture`.",
+    "pr_comment": "Replace `Thread.sleep(200)` with a `CountDownLatch` to wait for the email to be sent."
+  },
+  "TokenExpiryTest.java": {
+    "source": "// Illustrative example written for this prototype (not from the FlakeFlagger dataset).\n@Test\npublic void tokenIsValidForOneHour() {\n    Token token = tokenService.issue(\"user-1\");\n    long expectedExpiry = System.currentTimeMillis() + 3_600_000;\n    assertEquals(expectedExpiry, token.getExpiresAt()); // millisecond comparison\n}\n",
+    "redaction": {
+      "count": 0,
+      "by_type": {},
+      "summary": "nothing to redact"
+    },
+    "injection_signals": [],
+    "status": "ok",
+    "validation": {
+      "passed": true,
+      "errors": []
+    },
+    "review_reasons": [],
+    "latency_s": 16.24,
+    "prompt_tokens": 551,
+    "output_tokens": 150,
+    "category": "time",
+    "confidence": "high",
+    "evidence": "The test uses `System.currentTimeMillis()` to set the expected expiry time, which is based on the current system clock. This can lead to flakiness if the system clock is not synchronized or if the test is run on different machines.",
+    "suggested_fix": "Use a fixed time for the expected expiry, such as `System.currentTimeMillis() + 3_600_000L` (note the `L` to indicate a long literal), to avoid relying on the system clock.",
+    "pr_comment": "Fixed the test to use a fixed time for the expected expiry to avoid flakiness."
+  }
+}

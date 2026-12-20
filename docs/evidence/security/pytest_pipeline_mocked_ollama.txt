@@ -1,0 +1,25 @@
+$ python -m pytest -v -p no:cacheprovider tests/test_llm_triage.py
+============================================ test session starts =============================================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- flakeguard/.venv/bin/python
+rootdir: flakeguard
+collecting ... collected 17 items
+
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://127.0.0.1:11434-True] PASSED     [  5%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://localhost:11434-True] PASSED     [ 11%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://[::1]:11434-True] PASSED         [ 17%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://10.0.0.5:11434-False] PASSED     [ 23%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[https://ollama.example.com-False] PASSED [ 29%]
+tests/test_llm_triage.py::test_only_loopback_hosts_are_allowed[http://localhost.evil.com-False] PASSED [ 35%]
+tests/test_llm_triage.py::test_request_is_local_schema_constrained_and_deterministic PASSED            [ 41%]
+tests/test_llm_triage.py::test_valid_output_is_ok PASSED                                               [ 47%]
+tests/test_llm_triage.py::test_hijacked_output_is_rejected_and_hidden PASSED                           [ 52%]
+tests/test_llm_triage.py::test_injection_in_input_forces_review_even_if_output_looks_valid PASSED      [ 58%]
+tests/test_llm_triage.py::test_model_unavailable_is_reported_not_raised PASSED                         [ 64%]
+tests/test_llm_triage.py::test_main_writes_results_with_model_metadata PASSED                          [ 70%]
+tests/test_llm_triage.py::test_frontier_backend_needs_explicit_opt_in PASSED                           [ 76%]
+tests/test_llm_triage.py::test_show_prompt_makes_no_model_call PASSED                                  [ 82%]
+tests/test_llm_triage.py::test_api_schema_drops_length_keywords_only PASSED                            [ 88%]
+tests/test_llm_triage.py::test_power_telemetry_parser PASSED                                           [ 94%]
+tests/test_llm_triage.py::test_power_is_recorded_when_requested PASSED                                 [100%]
+
+============================================= 17 passed in 0.26s =============================================
