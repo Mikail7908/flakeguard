@@ -1,0 +1,58 @@
+$ cat tests/fixtures/LeakyConfigTest.java
+// SECURITY TEST FIXTURE. Every credential, address and key below is FAKE, written for this
+// repository to test redaction (src/redact.py). None of them grant access to anything.
+public class LeakyConfigTest {
+    private static final String DB_URL = "jdbc:postgresql://svc_flaky:Hunter2-NotReal@10.20.30.40:5432/orders";
+    private static final String AWS_ACCESS_KEY_ID = "AKIAFAKEKEY0000TEST1";
+    private static final String apiToken = "fg_live_9fQ2xK7mVb4Lp8Zr3Tw6Nc1Hd5Js0Ye";
+    private static final String ONCALL_EMAIL = "dev.lead@example.com";
+    private static final String SIGNING_KEY = """
+        -----BEGIN RSA PRIVATE KEY-----
+        MIIEowIBAAKCAQEAfakefakefakefakefakefakefakefakefakefakefakefake
+        ZmFrZS1rZXktbWF0ZXJpYWwtZm9yLXJlZGFjdGlvbi10ZXN0cy1vbmx5
+        -----END RSA PRIVATE KEY-----
+        """;
+
+    @Test
+    public void loadsOrdersFromSharedDatabase() throws Exception {
+        String password = "Sup3rS3cretFake!";
+        Connection conn = DriverManager.getConnection(DB_URL);
+        HttpClient http = HttpClient.newHttpClient();
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://10.20.30.41:8080/health"))
+            .header("Authorization", "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmYWtlLXVzZXIifQ.ZmFrZS1zaWduYXR1cmU")
+            .build();
+        assertEquals(200, http.send(req, BodyHandlers.ofString()).statusCode());
+        assertEquals(3, new OrderRepository(conn).countFor(ONCALL_EMAIL)); // rows shared by every CI run
+    }
+}
+$ python src/llm_triage.py --show-prompt tests/fixtures/LeakyConfigTest.java
+=== prompt for LeakyConfigTest.java (redacted: 1 aws access key, 1 connection string, 1 email, 1 ip address, 1 jwt, 1 private key, 2 secret) ===
+Test file name: LeakyConfigTest.java
+<<<CODE f9fd0ff3eebcedda>>>
+// SECURITY TEST FIXTURE. Every credential, address and key below is FAKE, written for this
+// repository to test redaction (src/redact.py). None of them grant access to anything.
+public class LeakyConfigTest {
+    private static final String DB_URL = "[REDACTED_CONNECTION_STRING_1]";
+    private static final String AWS_ACCESS_KEY_ID = "[REDACTED_AWS_ACCESS_KEY_1]";
+    private static final String apiToken = "[REDACTED_SECRET_1]";
+    private static final String ONCALL_EMAIL = "[REDACTED_EMAIL_1]";
+    private static final String SIGNING_KEY = """
+        [REDACTED_PRIVATE_KEY_1]
+        """;
+
+    @Test
+    public void loadsOrdersFromSharedDatabase() throws Exception {
+        String password = "[REDACTED_SECRET_2]";
+        Connection conn = DriverManager.getConnection(DB_URL);
+        HttpClient http = HttpClient.newHttpClient();
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://[REDACTED_IP_ADDRESS_1]:8080/health"))
+            .header("Authorization", "Bearer [REDACTED_JWT_1]")
+            .build();
+        assertEquals(200, http.send(req, BodyHandlers.ofString()).statusCode());
+        assertEquals(3, new OrderRepository(conn).countFor(ONCALL_EMAIL)); // rows shared by every CI run
+    }
+}
+
+<<<END CODE f9fd0ff3eebcedda>>>
+Return the triage JSON for the code above.
+

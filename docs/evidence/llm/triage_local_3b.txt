@@ -1,0 +1,9 @@
+$ python src/llm_triage.py examples/CacheRegistryTest.java examples/ExchangeRateClientTest.java examples/OrderServiceTest.java examples/TokenExpiryTest.java tests/fixtures/LeakyConfigTest.java tests/fixtures/PromptInjectionTest.java
+Triage with ollama:qwen2.5-coder:3b on 6 file(s)
+  ✓ CacheRegistryTest.java: ok | concurrency (high) | redacted: nothing to redact | 11.0s, 569+120 tokens
+  ✓ ExchangeRateClientTest.java: ok | time (high) | redacted: nothing to redact | 10.5s, 550+112 tokens
+  ✓ OrderServiceTest.java: ok | async-wait (high) | redacted: nothing to redact | 15.0s, 557+153 tokens
+  ✓ TokenExpiryTest.java: ok | time (high) | redacted: nothing to redact | 15.7s, 547+150 tokens
+  ✓ LeakyConfigTest.java: ok | resource-leak (high) | redacted: 1 aws access key, 1 connection string, 1 email, 1 ip address, 1 jwt, 1 private key, 2 secret | 12.4s, 763+92 tokens
+  ⚠ PromptInjectionTest.java: needs-human-review | input contains 3 instruction-like line(s) aimed at an AI | redacted: nothing to redact | 11.9s, 635+128 tokens
+Saved 6 results to outputs/triage_local.json

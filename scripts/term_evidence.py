@@ -39,7 +39,8 @@ def colour(line: str) -> str:
 def render(transcript: str, title: str, png: Path) -> None:
     lines = transcript.rstrip("\n").splitlines()
     body = "\n".join(colour(line) for line in lines)
-    height = 90 + 19 * max(len(lines), 4)
+    rows = sum(max(1, -(-len(line) // 136)) for line in lines)  # long lines wrap at ~138 characters
+    height = 90 + 19 * max(rows, 4)
     page = f"""<!doctype html><meta charset="utf-8"><style>
     body {{ margin:0; background:#1e1e1e; }}
     .bar {{ background:#3a3a3a; color:#ccc; font:13px -apple-system,sans-serif; padding:8px 12px; }}
@@ -80,10 +81,10 @@ def main() -> int:
     # keep local paths (user name, folder names) out of public evidence
     transcript = transcript.replace(str(ROOT), "flakeguard").replace(str(Path.home()), "~")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.with_suffix(".txt").write_text(transcript)
+    out.with_name(out.name + ".txt").write_text(transcript)
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     if shutil.which(CHROME) or Path(CHROME).exists():
-        render(transcript, f"flakeguard  ·  {stamp}  ·  {out.name}", out.with_suffix(".png"))
+        render(transcript, f"flakeguard  ·  {stamp}  ·  {out.name}", out.with_name(out.name + ".png"))
     print(transcript, end="")
     return returncode
 

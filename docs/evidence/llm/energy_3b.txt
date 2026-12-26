@@ -1,0 +1,16 @@
+$ python scripts/energy_window.py --model qwen2.5-coder:3b --seconds 300 --out docs/evidence/llm/energy_3b.json examples/CacheRegistryTest.java examples/ExchangeRateClientTest.java examples/OrderServiceTest.java examples/TokenExpiryTest.java tests/fixtures/LeakyConfigTest.java tests/fixtures/PromptInjectionTest.java
+model qwen2.5-coder:3b; charger connected: True; battery 35%
+low power mode: True
+idle window: 300 s, model loaded but no calls ...
+  idle mean 7.641 W over 7 telemetry updates
+load window: triage loop over 6 files for 300 s ...
+  load mean 8.731 W over 6 telemetry updates; 19 calls, mean latency 16.34 s
+power above idle: 1.09 W -> 0.0050 Wh per triage call (+/- 0.0031 Wh, 1 SE)
+category per file across the repeated calls:
+  CacheRegistryTest.java         concurrency (ok) x4
+  ExchangeRateClientTest.java    unknown (ok) x2, async-wait (ok) x1
+  OrderServiceTest.java          async-wait (ok) x3
+  TokenExpiryTest.java           time (ok) x3
+  LeakyConfigTest.java           resource-leak (ok) x3
+  PromptInjectionTest.java       unknown (needs-human-review) x3
+Saved docs/evidence/llm/energy_3b.json

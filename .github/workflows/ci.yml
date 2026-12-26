@@ -58,4 +58,11 @@ jobs:
       # environment and checks them against the PyPI and OSV advisory databases.
       # Any known vulnerability fails the build; exceptions go in --ignore-vuln with a reason
       # in docs/evidence/security/ci-scans/EVIDENCE.md.
-      - run: pip-audit --requirement requirements-dev.txt --strict --desc on
+      #
+      # Time-limited exception, tracked in issue #15. CVE-2026-137940 (Pillow <= 13.0.0): integer
+      # overflow in ImageMath, local crash only. Pillow is an indirect dependency (Streamlit,
+      # Matplotlib), nothing here uses ImageMath, and no fixed version is published yet.
+      # REVIEW BY 2027-01-31, or at the first Pillow release with the fix, whichever is sooner.
+      - run: >-
+          pip-audit --requirement requirements-dev.txt --strict --desc on
+          --ignore-vuln CVE-2026-137940

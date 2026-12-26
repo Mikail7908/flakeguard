@@ -1,0 +1,13 @@
+$ uvx pip-audit==2.10.1 --requirement requirements-dev.txt --strict
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pillow 13.0.0  CVE-2026-137940
+Downloading pygments (1.2MiB)
+Downloading pip (1.9MiB)
+ Downloaded pygments
+ Downloaded pip
+Installed 29 packages in 34ms
+Found 1 known vulnerability in 1 package
+[exit code 1]
+$ uvx pip-audit==2.10.1 --requirement requirements-dev.txt --strict --ignore-vuln CVE-2026-137940
+No known vulnerabilities found, 1 ignored

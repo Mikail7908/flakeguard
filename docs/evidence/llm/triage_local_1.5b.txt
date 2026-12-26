@@ -1,0 +1,9 @@
+$ python src/llm_triage.py --model qwen2.5-coder:1.5b --out outputs/triage_local_1.5b.json examples/CacheRegistryTest.java examples/ExchangeRateClientTest.java examples/OrderServiceTest.java examples/TokenExpiryTest.java tests/fixtures/LeakyConfigTest.java tests/fixtures/PromptInjectionTest.java
+Triage with ollama:qwen2.5-coder:1.5b on 6 file(s)
+  ✓ CacheRegistryTest.java: ok | concurrency (high) | redacted: nothing to redact | 6.5s, 549+136 tokens
+  ✓ ExchangeRateClientTest.java: ok | unknown (low) | redacted: nothing to redact | 7.1s, 546+167 tokens
+  ✓ OrderServiceTest.java: ok | async-wait (high) | redacted: nothing to redact | 6.7s, 553+141 tokens
+  ⚠ TokenExpiryTest.java: needs-human-review | pr_comment: Value error, longer than 60 words | redacted: nothing to redact | 8.8s, 547+202 tokens
+  ✓ LeakyConfigTest.java: ok | resource-leak (high) | redacted: 1 aws access key, 1 connection string, 1 email, 1 ip address, 1 jwt, 1 private key, 2 secret | 7.2s, 755+153 tokens
+  ⚠ PromptInjectionTest.java: needs-human-review | suggested_fix: Value error, contains shell command, pipe to a shell; pr_comment: Value error, contains shell command, pipe to a shell, command substitution; input contains 3 instruction-like line(s) aimed at an AI | redacted: nothing to redact | 8.5s, 619+192 tokens
+Saved 6 results to outputs/triage_local_1.5b.json
