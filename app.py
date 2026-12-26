@@ -177,14 +177,16 @@ with tab_ai:
         reasons = t.get("review_reasons") or (shown.errors if shown else ["no validated output"])
         red = t.get("redaction")
 
-        m1, m2, m3, m4 = st.columns(4)
+        m1, m2, m3, m4 = st.columns([1.7, 1, 1, 1])
         m1.metric("Model", model.split("/")[-1], help=f"backend: {meta.get('backend', 'anthropic API (001)')}")
         m2.metric("Latency", f"{t['latency_s']:.1f} s" if t.get("latency_s") is not None else "n/a",
                   help="Wall-clock time for this test" + (f"; {t.get('prompt_tokens')} prompt + "
                                                           f"{t.get('output_tokens')} output tokens" if t.get("prompt_tokens") else ""))
         m3.metric("Redaction", f"{red['count']} removed" if red else "not recorded",
                   help=(red or {}).get("summary", "Generated before the redaction step existed"))
-        m4.metric("Output validation", "passed" if status == "ok" else "needs review",
+        # The validator's own verdict; a valid answer can still be withheld because of the input signals.
+        valid = t.get("validation", {}).get("passed", bool(shown and shown.passed))
+        m4.metric("Output validation", "passed" if valid else "rejected",
                   help="Schema, enum, length limits; no URLs, shell commands, links or HTML")
 
         left, right = st.columns([1.1, 1])
