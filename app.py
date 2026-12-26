@@ -17,7 +17,8 @@ from guard import validate_output  # noqa: E402
 
 THRESHOLD = 0.5
 TRIAGE_SOURCES = {  # file -> label; the local small model is the default
-    "triage_local.json": "Local small model (Ollama)",
+    "triage_local.json": "Local model, 3B (default)",
+    "triage_local_1.5b.json": "Local model, 1.5B",
     "triage.json": "Frontier API model (cached, 001)",
 }
 
