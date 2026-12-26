@@ -53,7 +53,21 @@ SHAs, so a moved tag cannot change what runs (T9).
 
 ## Findings and exceptions
 
-- **pip-audit:** no findings on the pinned requirements, so no `--ignore-vuln` exceptions.
+- **pip-audit exceptions (1, time-limited):** the scan was clean when first added (file 04). On
+  22 December 2026 an advisory was published for a package already pinned, and the next build failed,
+  which is the control working as intended.
+
+  | | |
+  |---|---|
+  | Advisory | CVE-2026-137940 ([GHSA-rr9w-vmjp-9cg9](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9)): Pillow up to 13.0.0, integer overflow in `ImageMath` division and modulo |
+  | Why it is not exploitable here | Pillow is an indirect dependency (Streamlit and Matplotlib). A search of the project and of every installed package found `ImageMath` only inside Pillow itself |
+  | Worst case | The local process crashes. No data is exposed or changed |
+  | Fix available | No. It is merged upstream ([Pillow #10641](https://github.com/python-pillow/Pillow/pull/10641)) but not released; going back to 12.2.0 would bring in more known vulnerabilities |
+  | Decision | Risk accepted on 26 December 2026, taking effect when the repository owner merges PR #1. Only this advisory is ignored; any other finding still fails the build |
+  | Review by | **31 January 2027**, or the first Pillow release with the fix, whichever is sooner. Tracked in [issue #15](https://github.com/Mikail7908/flakeguard/issues/15) |
+
+  Evidence: [08_pip_audit_exception.png](08_pip_audit_exception.png) / [.txt](08_pip_audit_exception.txt)
+  shows the audit failing without the exception and passing with it.
 - **gitleaks on this branch:** no findings.
 - **gitleaks exceptions (2, both documented in [`.gitleaks.toml`](../../../../.gitleaks.toml)):**
   `tests/fixtures/LeakyConfigTest.java` and `docs/evidence/security/redaction_before_after.txt`
