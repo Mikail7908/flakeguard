@@ -32,7 +32,7 @@ Running the model locally (separate ADR) removes the third party, but not the se
 
 ## Consequences
 
-- Evidence: `tests/test_redact.py` plants 13 fake values in `tests/fixtures/LeakyConfigTest.java` and asserts none appear in what is sent to the model; the four real examples come through unchanged (no over-redaction of ordinary tests). See `docs/evidence/security/`.
+- Evidence: `tests/test_redact.py` plants 12 fake sensitive strings in `tests/fixtures/LeakyConfigTest.java` and asserts none appear in what is sent to the model; the four real examples come through unchanged (no over-redaction of ordinary tests). See `docs/evidence/security/`.
 - **False positives are accepted on purpose:** e.g. `tokenCount = "12345"` is redacted because the name contains `token`. Over-redaction costs a little context; under-redaction leaks a secret. Fail safe.
 - **Residual risk:** regexes cannot recognise every secret (e.g. a short custom password in a variable called `x`) or personal data such as names in free text. Mitigated further by the local-model default and by human review of every suggestion. Organisations should still run a secret scanner (gitleaks) in CI, which is the right place to *remove* secrets from code.
 

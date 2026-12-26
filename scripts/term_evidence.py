@@ -39,7 +39,8 @@ def colour(line: str) -> str:
 def render(transcript: str, title: str, png: Path) -> None:
     lines = transcript.rstrip("\n").splitlines()
     body = "\n".join(colour(line) for line in lines)
-    height = 90 + 19 * max(len(lines), 4)
+    rows = sum(max(1, -(-len(line) // 136)) for line in lines)  # long lines wrap at ~138 characters
+    height = 90 + 19 * max(rows, 4)
     page = f"""<!doctype html><meta charset="utf-8"><style>
     body {{ margin:0; background:#1e1e1e; }}
     .bar {{ background:#3a3a3a; color:#ccc; font:13px -apple-system,sans-serif; padding:8px 12px; }}
