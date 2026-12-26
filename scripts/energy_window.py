@@ -5,8 +5,10 @@ macOS exposes whole-system power without sudo in `ioreg -rn AppleSmartBattery`
 (PowerTelemetryData.SystemLoad, mW), but it refreshes only every ~25-60 s, too coarse to time one
 10-20 s model call. So instead:
 
-  1. idle window: sample SystemLoad every 2 s for --seconds with nothing triaged
+  1. idle window: sample SystemLoad every 2 s for --seconds with the model loaded but no calls
   2. load window: loop the real triage pipeline over the files for --seconds, sampling the same way
+     (each window is preceded by --settle seconds in the same state that are not counted, because the
+     telemetry lags: without it the first readings of a window still describe the previous state)
   3. energy per call = (P_load - P_idle) x load wall time / number of calls
 
 P is the time-weighted mean of the telemetry readings in each window. Uncertainty is reported as the
@@ -53,6 +55,12 @@ def telemetry() -> dict:
             "battery_pct": int(found["CurrentCapacity"]) if "CurrentCapacity" in found else None}
 
 
+def low_power_mode() -> bool | None:
+    out = subprocess.run(["pmset", "-g"], capture_output=True, text=True, timeout=20).stdout
+    m = re.search(r"lowpowermode\s+(\d)", out)
+    return m.group(1) == "1" if m else None
+
+
 class Window:
     def __init__(self, interval: float = 2.0):
         self.interval, self.samples, self._stop = interval, [], threading.Event()
@@ -86,7 +94,8 @@ class Window:
         distinct = [w for i, (_, w) in enumerate(s) if i == 0 or w != s[i - 1][1]]
         sem = statistics.stdev(distinct) / math.sqrt(len(distinct)) if len(distinct) > 1 else None
         return {"seconds": round(self.t1 - self.t0, 1), "mean_w": round(mean, 3), "telemetry_updates": len(distinct),
-                "distinct_readings_w": distinct, "sem_w": round(sem, 3) if sem else None}
+                "distinct_readings_w": distinct,
+                "series_s_w": [[round(t - self.t0, 1), w] for i, (t, w) in enumerate(s) if i == 0 or w != s[i - 1][1]], "sem_w": round(sem, 3) if sem else None}
 
 
 def main() -> int:
@@ -94,31 +103,58 @@ def main() -> int:
     p.add_argument("files", nargs="+", type=Path)
     p.add_argument("--model", default="qwen2.5-coder:3b")
     p.add_argument("--seconds", type=float, default=300)
+    p.add_argument("--settle", type=float, default=60)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
 
     start = telemetry()
     print(f"model {args.model}; charger connected: {start['on_charger']}; battery {start['battery_pct']}%")
+    if not start["on_charger"]:
+        print("Not starting: connect the charger first (battery throttling would invalidate the measurement)")
+        return 2
+    lpm = low_power_mode()
+    print(f"low power mode: {lpm}")
     backend = OllamaBackend(args.model)
     triage_one(backend, "warmup.java", args.files[0].read_text())  # load the model before measuring
-    print(f"idle window: {args.seconds:.0f} s, nothing running ...", flush=True)
+    # Ollama unloads idle models after 5 min by default; keep it resident through the idle window so
+    # both windows have the model in memory and the load window contains no reload.
+    backend._post("/api/generate", {"model": args.model, "keep_alive": "30m"})
+    print(f"idle window: {args.seconds:.0f} s, model loaded but no calls ...", flush=True)
+    time.sleep(args.settle)
     with Window() as idle:
-        time.sleep(args.seconds)
+        end = time.monotonic() + args.seconds
+        while time.monotonic() < end and False not in idle.charger_states:
+            time.sleep(1)
+    if False in idle.charger_states:
+        print("INVALID: charger disconnected during the idle window; stopped, nothing saved")
+        return 3
     print(f"  idle mean {idle.stats()['mean_w']} W over {idle.stats()['telemetry_updates']} telemetry updates")
 
     print(f"load window: triage loop over {len(args.files)} files for {args.seconds:.0f} s ...", flush=True)
-    calls, categories, latencies = 0, defaultdict(Counter), []
-    with Window() as load:
-        end = time.monotonic() + args.seconds
+    categories, latencies = defaultdict(Counter), []
+
+    def triage_loop(seconds: float, record: bool, window: Window | None = None) -> bool:
+        """Triage the files round-robin for `seconds`; False if the charger was disconnected."""
+        end, i = time.monotonic() + seconds, 0
         while time.monotonic() < end:
-            for f in args.files:
-                r = triage_one(backend, f.name, f.read_text())
-                calls += 1
-                latencies.append(r.get("latency_s"))
-                cat = r.get("category") or (r.get("withheld_output") or {}).get("category") or r["status"]
+            f = args.files[i % len(args.files)]
+            i += 1
+            r = triage_one(backend, f.name, f.read_text())
+            if record:
+                latencies.append(r["latency_s"])
+                cat = r.get("category") or (r.get("withheld_output") or {}).get("category") or "rejected"
                 categories[f.name][f"{cat} ({r['status']})"] += 1
-                if time.monotonic() >= end:
-                    break
+            if window and False in window.charger_states:
+                return False
+        return True
+
+    triage_loop(args.settle, record=False)
+    with Window() as load:
+        completed = triage_loop(args.seconds, record=True, window=load)
+    if not completed:
+        print("INVALID: charger disconnected during the load window; stopped, nothing saved")
+        return 3
+    calls = len(latencies)
     li, ll = idle.stats(), load.stats()
     charger_states = idle.charger_states | load.charger_states
     valid = len(charger_states) == 1
@@ -129,9 +165,10 @@ def main() -> int:
     result = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "model": args.model, "files": [f.name for f in args.files],
-        "on_charger_at_start": start["on_charger"], "charger_states_seen": sorted(charger_states),
+        "low_power_mode": lpm, "on_charger_at_start": start["on_charger"], "charger_states_seen": sorted(charger_states),
         "valid": valid,
         "invalid_reason": None if valid else "charger was connected or disconnected during the measurement",
+        "settle_s": args.settle,
         "method": "time-weighted mean of ioreg PowerTelemetryData.SystemLoad (whole system), idle window vs "
                   "sustained triage window; energy per call = (P_load - P_idle) x load seconds / calls",
         "idle": li, "load": ll, "calls": calls,
