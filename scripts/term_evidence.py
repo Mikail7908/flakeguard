@@ -80,10 +80,10 @@ def main() -> int:
     # keep local paths (user name, folder names) out of public evidence
     transcript = transcript.replace(str(ROOT), "flakeguard").replace(str(Path.home()), "~")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.with_suffix(".txt").write_text(transcript)
+    out.with_name(out.name + ".txt").write_text(transcript)
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     if shutil.which(CHROME) or Path(CHROME).exists():
-        render(transcript, f"flakeguard  ·  {stamp}  ·  {out.name}", out.with_suffix(".png"))
+        render(transcript, f"flakeguard  ·  {stamp}  ·  {out.name}", out.with_name(out.name + ".png"))
     print(transcript, end="")
     return returncode
 
