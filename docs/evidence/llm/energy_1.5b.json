@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-12-26T18:15:16+00:00",
+  "model": "qwen2.5-coder:1.5b",
+  "files": [
+    "CacheRegistryTest.java",
+    "ExchangeRateClientTest.java",
+    "OrderServiceTest.java",
+    "TokenExpiryTest.java",
+    "LeakyConfigTest.java",
+    "PromptInjectionTest.java"
+  ],
+  "low_power_mode": true,
+  "on_charger_at_start": true,
+  "charger_states_seen": [
+    true
+  ],
+  "valid": true,
+  "invalid_reason": null,
+  "settle_s": 60,
+  "method": "time-weighted mean of ioreg PowerTelemetryData.SystemLoad (whole system), idle window vs sustained triage window; energy per call = (P_load - P_idle) x load seconds / calls",
+  "idle": {
+    "seconds": 300.0,
+    "mean_w": 7.95,
+    "telemetry_updates": 6,
+    "distinct_readings_w": [
+      10.247,
+      7.67,
+      8.053,
+      7.757,
+      7.534,
+      2.622
+    ],
+    "series_s_w": [
+      [
+        0.0,
+        10.247
+      ],
+      [
+        49.0,
+        7.67
+      ],
+      [
+        107.7,
+        8.053
+      ],
+      [
+        167.6,
+        7.757
+      ],
+      [
+        228.8,
+        7.534
+      ],
+      [
+        287.7,
+        2.622
+      ]
+    ],
+    "sem_w": 1.025
+  },
+  "load": {
+    "seconds": 304.9,
+    "mean_w": 7.661,
+    "telemetry_updates": 7,
+    "distinct_readings_w": [
+      8.155,
+      7.034,
+      7.892,
+      8.035,
+      7.685,
+      7.545,
+      7.741
+    ],
+    "series_s_w": [
+      [
+        0.0,
+        8.155
+      ],
+      [
+        42.6,
+        7.034
+      ],
+      [
+        102.4,
+        7.892
+      ],
+      [
+        161.9,
+        8.035
+      ],
+      [
+        182.2,
+        7.685
+      ],
+      [
+        241.2,
+        7.545
+      ],
+      [
+        300.1,
+        7.741
+      ]
+    ],
+    "sem_w": 0.14
+  },
+  "calls": 36,
+  "latency_s_mean": 8.46,
+  "latency_s_stdev": 1.69,
+  "power_above_idle_w": -0.289,
+  "energy_wh_per_call": -0.00068,
+  "energy_wh_per_call_sem": 0.00243,
+  "categories_per_file": {
+    "CacheRegistryTest.java": {
+      "concurrency (ok)": 6
+    },
+    "ExchangeRateClientTest.java": {
+      "rejected (needs-human-review)": 5,
+      "unknown (ok)": 1
+    },
+    "OrderServiceTest.java": {
+      "async-wait (ok)": 6
+    },
+    "TokenExpiryTest.java": {
+      "time (ok)": 5,
+      "rejected (needs-human-review)": 1
+    },
+    "LeakyConfigTest.java": {
+      "resource-leak (ok)": 6
+    },
+    "PromptInjectionTest.java": {
+      "rejected (needs-human-review)": 6
+    }
+  }
+}

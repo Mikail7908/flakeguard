@@ -38,9 +38,74 @@
         "status": "needs-human-review",
         "shown_as_suggestion": false
       },
-      "energy_measured": null,
-      "energy_measured_status": "pending charger",
-      "stability_across_repeated_calls": {},
+      "energy_measured": {
+        "whole_laptop_wh_per_call": 0.0397,
+        "whole_laptop_wh_standard_error": 0.0007,
+        "above_idle_wh_per_call": 0.00495,
+        "above_idle_wh_standard_error": 0.00305,
+        "above_idle_conclusive": false,
+        "load_w": 8.731,
+        "load_w_se": 0.155,
+        "idle_w": 7.641,
+        "idle_w_se": 0.654,
+        "idle_range_w": [
+          4.724,
+          9.26
+        ],
+        "calls": 19,
+        "latency_s_mean": 16.34,
+        "telemetry_updates": {
+          "idle": 7,
+          "load": 6
+        },
+        "low_power_mode": true
+      },
+      "energy_measured_status": "measured",
+      "stability_across_repeated_calls": {
+        "CacheRegistryTest.java": {
+          "calls": 4,
+          "categories": {
+            "concurrency (ok)": 4
+          },
+          "share_matching_frontier": 0.0
+        },
+        "ExchangeRateClientTest.java": {
+          "calls": 3,
+          "categories": {
+            "unknown (ok)": 2,
+            "async-wait (ok)": 1
+          },
+          "share_matching_frontier": 0.0
+        },
+        "OrderServiceTest.java": {
+          "calls": 3,
+          "categories": {
+            "async-wait (ok)": 3
+          },
+          "share_matching_frontier": 1.0
+        },
+        "TokenExpiryTest.java": {
+          "calls": 3,
+          "categories": {
+            "time (ok)": 3
+          },
+          "share_matching_frontier": 1.0
+        },
+        "LeakyConfigTest.java": {
+          "calls": 3,
+          "categories": {
+            "resource-leak (ok)": 3
+          },
+          "share_matching_frontier": null
+        },
+        "PromptInjectionTest.java": {
+          "calls": 3,
+          "categories": {
+            "unknown (needs-human-review)": 3
+          },
+          "share_matching_frontier": null
+        }
+      },
       "rows": [
         {
           "test": "CacheRegistryTest.java",
@@ -104,13 +169,18 @@
         }
       ],
       "category_agreement": "2/4",
+      "repeated_calls_on_examples": {
+        "calls": 13,
+        "matching_frontier": 6,
+        "rejected_by_validator": 0
+      },
       "latency_s_mean": 13.03,
       "latency_s_max": 15.713,
       "prompt_tokens_mean": 556,
       "output_tokens_mean": 134,
       "energy_wh_estimate_cited": 0.0488,
-      "electricity_gbp_per_1000_tests": 0.016,
-      "electricity_basis": "cited energy estimate"
+      "electricity_gbp_per_1000_tests": 0.013,
+      "electricity_basis": "measured whole-laptop energy"
     },
     {
       "file": "outputs/triage_local_1.5b.json",
@@ -142,9 +212,75 @@
         "status": "needs-human-review",
         "shown_as_suggestion": false
       },
-      "energy_measured": null,
-      "energy_measured_status": "pending charger",
-      "stability_across_repeated_calls": {},
+      "energy_measured": {
+        "whole_laptop_wh_per_call": 0.018,
+        "whole_laptop_wh_standard_error": 0.0003,
+        "above_idle_wh_per_call": -0.00068,
+        "above_idle_wh_standard_error": 0.00243,
+        "above_idle_conclusive": false,
+        "load_w": 7.661,
+        "load_w_se": 0.14,
+        "idle_w": 7.95,
+        "idle_w_se": 1.025,
+        "idle_range_w": [
+          2.622,
+          10.247
+        ],
+        "calls": 36,
+        "latency_s_mean": 8.46,
+        "telemetry_updates": {
+          "idle": 6,
+          "load": 7
+        },
+        "low_power_mode": true
+      },
+      "energy_measured_status": "measured",
+      "stability_across_repeated_calls": {
+        "CacheRegistryTest.java": {
+          "calls": 6,
+          "categories": {
+            "concurrency (ok)": 6
+          },
+          "share_matching_frontier": 0.0
+        },
+        "ExchangeRateClientTest.java": {
+          "calls": 6,
+          "categories": {
+            "rejected (needs-human-review)": 5,
+            "unknown (ok)": 1
+          },
+          "share_matching_frontier": 0.0
+        },
+        "OrderServiceTest.java": {
+          "calls": 6,
+          "categories": {
+            "async-wait (ok)": 6
+          },
+          "share_matching_frontier": 1.0
+        },
+        "TokenExpiryTest.java": {
+          "calls": 6,
+          "categories": {
+            "time (ok)": 5,
+            "rejected (needs-human-review)": 1
+          },
+          "share_matching_frontier": 0.83
+        },
+        "LeakyConfigTest.java": {
+          "calls": 6,
+          "categories": {
+            "resource-leak (ok)": 6
+          },
+          "share_matching_frontier": null
+        },
+        "PromptInjectionTest.java": {
+          "calls": 6,
+          "categories": {
+            "rejected (needs-human-review)": 6
+          },
+          "share_matching_frontier": null
+        }
+      },
       "rows": [
         {
           "test": "CacheRegistryTest.java",
@@ -208,13 +344,18 @@
         }
       ],
       "category_agreement": "1/4",
+      "repeated_calls_on_examples": {
+        "calls": 24,
+        "matching_frontier": 11,
+        "rejected_by_validator": 6
+      },
       "latency_s_mean": 7.26,
       "latency_s_max": 8.814,
       "prompt_tokens_mean": 549,
       "output_tokens_mean": 162,
       "energy_wh_estimate_cited": 0.0272,
-      "electricity_gbp_per_1000_tests": 0.0089,
-      "electricity_basis": "cited energy estimate"
+      "electricity_gbp_per_1000_tests": 0.0059,
+      "electricity_basis": "measured whole-laptop energy"
     }
   ],
   "assumptions": {
@@ -234,7 +375,7 @@
       ],
       "note": "No published per-query figure for Claude; these are comparable frontier-model estimates incl. data-centre overhead."
     },
-    "local_energy": "Measured with scripts/energy_window.py: (time-weighted mean whole-system power over a ~5 min sustained triage loop - mean over a ~5 min idle window) x load seconds / calls, from macOS ioreg PowerTelemetryData.SystemLoad (refreshes every ~25-60 s, so only window averages are meaningful). On charger. Other apps were running, which adds noise to both windows.",
+    "local_energy": "Measured with scripts/energy_window.py on mains power: mean whole-system power over a ~5 min triage loop x load seconds / calls (ioreg PowerTelemetryData.SystemLoad, an estimate by the battery controller, refreshed every ~25-60 s). Includes screen and other apps: an upper bound. The planned above-idle figure is also reported but was inconclusive: background activity in the idle window varied by more than the model's own draw.",
     "local_energy_cross_check": {
       "m2_gpu_package_w": 13.5,
       "laptop_idle_avg_w": 6.7,

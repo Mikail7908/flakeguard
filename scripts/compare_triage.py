@@ -29,10 +29,11 @@ ASSUMPTIONS = {
         "Google (2025) median Gemini Apps text prompt 0.24 Wh, https://arxiv.org/abs/2508.15734",
         "Epoch AI (2025) ~0.3 Wh per typical GPT-4o query, https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use"],
         "note": "No published per-query figure for Claude; these are comparable frontier-model estimates incl. data-centre overhead."},
-    "local_energy": "Measured with scripts/energy_window.py: (time-weighted mean whole-system power over a ~5 min "
-                    "sustained triage loop - mean over a ~5 min idle window) x load seconds / calls, from macOS "
-                    "ioreg PowerTelemetryData.SystemLoad (refreshes every ~25-60 s, so only window averages are "
-                    "meaningful). On charger. Other apps were running, which adds noise to both windows.",
+    "local_energy": "Measured with scripts/energy_window.py on mains power: mean whole-system power over a ~5 min "
+                    "triage loop x load seconds / calls (ioreg PowerTelemetryData.SystemLoad, an estimate by the "
+                    "battery controller, refreshed every ~25-60 s). Includes screen and other apps: an upper bound. "
+                    "The planned above-idle figure is also reported but was inconclusive: background activity in the "
+                    "idle window varied by more than the model's own draw.",
     "local_energy_cross_check": {"m2_gpu_package_w": 13.5, "laptop_idle_avg_w": 6.7, "laptop_load_avg_w": 30.9,
         "sources": ["Notebookcheck (2022-06-28) The new Apple M2 requires an active cooling solution and is even "
                     "slightly throttled in the MacBook Pro 13, https://www.notebookcheck.net/The-new-Apple-M2-requires-"
@@ -54,6 +55,29 @@ def load(path: Path) -> dict:
 
 def tests_of(results: dict) -> list[str]:
     return [k for k in results if not k.startswith("_")]
+
+
+def measured_energy(window: dict) -> dict:
+    """Two readings of the same window.
+
+    whole_laptop: load power x time / calls. Counts the screen and every other app, so it is an upper
+    bound for the model, and it does not depend on how quiet the idle window was.
+    above_idle: the planned measure, (load - idle) power. Only conclusive if it exceeds 2 standard errors.
+    """
+    load, idle, calls = window["load"], window["idle"], window["calls"]
+    per_call_h = load["seconds"] / calls / 3600
+    above, above_se = window["energy_wh_per_call"], window["energy_wh_per_call_sem"]
+    return {
+        "whole_laptop_wh_per_call": round(load["mean_w"] * per_call_h, 4),
+        "whole_laptop_wh_standard_error": round(load["sem_w"] * per_call_h, 4),
+        "above_idle_wh_per_call": above, "above_idle_wh_standard_error": above_se,
+        "above_idle_conclusive": above > 2 * above_se,
+        "load_w": load["mean_w"], "load_w_se": load["sem_w"], "idle_w": idle["mean_w"], "idle_w_se": idle["sem_w"],
+        "idle_range_w": [min(idle["distinct_readings_w"]), max(idle["distinct_readings_w"])],
+        "calls": calls, "latency_s_mean": window["latency_s_mean"],
+        "telemetry_updates": {"idle": idle["telemetry_updates"], "load": load["telemetry_updates"]},
+        "low_power_mode": window["low_power_mode"],
+    }
 
 
 def summarise(local_path: Path, frontier: dict) -> dict:
@@ -106,22 +130,23 @@ def summarise(local_path: Path, frontier: dict) -> dict:
                                "share_matching_frontier": round(sum(v for k, v in counts.items()
                                                                     if frontier_cat and k.startswith(frontier_cat + " "))
                                                                 / total, 2) if frontier_cat else None}
+    repeated = [v for k, v in stability.items() if v["share_matching_frontier"] is not None]
+    n_calls = sum(v["calls"] for v in repeated)
+    n_match = sum(round(v["share_matching_frontier"] * v["calls"]) for v in repeated)
+    n_rejected = sum(c for v in repeated for k, c in v["categories"].items() if k.startswith("rejected"))
     return {
         "file": str(local_path.relative_to(ROOT)) if local_path.is_relative_to(ROOT) else local_path.name,
         "model": meta.get("model"),
         "model_size_bytes": meta.get("model_size_bytes"),
         "model_details": meta.get("model_details"),
         "injection_fixture": injection,
-        "energy_measured": {"status": "measured", "wh_per_call": window["energy_wh_per_call"],
-                            "wh_per_call_standard_error": window["energy_wh_per_call_sem"],
-                            "power_above_idle_w": window["power_above_idle_w"], "idle_w": window["idle"]["mean_w"],
-                            "load_w": window["load"]["mean_w"], "calls": window["calls"],
-                            "telemetry_updates": [window["idle"]["telemetry_updates"], window["load"]["telemetry_updates"]],
-                            "low_power_mode": window["low_power_mode"]} if window else None,
+        "energy_measured": measured_energy(window) if window else None,
         "energy_measured_status": "measured" if window else "pending charger",
         "stability_across_repeated_calls": stability,
         "rows": rows,
         "category_agreement": f"{sum(r['agree'] for r in compared)}/{len(compared)}" if compared else None,
+        "repeated_calls_on_examples": {"calls": n_calls, "matching_frontier": n_match,
+                                       "rejected_by_validator": n_rejected} if n_calls else None,
         "latency_s_mean": round(statistics.mean(latencies), 2) if latencies else None,
         "latency_s_max": max(latencies) if latencies else None,
         "prompt_tokens_mean": round(statistics.mean(p_tok)) if p_tok else None,
@@ -150,9 +175,9 @@ def main(paths: list[str]) -> int:
     locals_ = [summarise(ROOT / p if not Path(p).is_absolute() else Path(p), frontier) for p in paths]
     est = frontier_estimate(frontier, locals_[0]["prompt_tokens_mean"] if locals_ else None)
     for s in locals_:
-        wh = s["energy_measured"]["wh_per_call"] if s["energy_measured"] else s["energy_wh_estimate_cited"]
+        wh = s["energy_measured"]["whole_laptop_wh_per_call"] if s["energy_measured"] else s["energy_wh_estimate_cited"]
         s["electricity_gbp_per_1000_tests"] = round(wh * ELECTRICITY["gbp_per_kwh"], 4)  # Wh x 1000 = kWh
-        s["electricity_basis"] = "measured energy" if s["energy_measured"] else "cited energy estimate"
+        s["electricity_basis"] = "measured whole-laptop energy" if s["energy_measured"] else "cited energy estimate"
     ASSUMPTIONS["electricity_gbp_per_kwh"] = ELECTRICITY
     result = {"frontier_estimate": est, "local": locals_, "assumptions": ASSUMPTIONS}
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -174,9 +199,14 @@ def main(paths: list[str]) -> int:
             print(f"  {r['test']:30} {local_cat:22} {str(r['frontier_category'] or '-'):22} {agree:5} {lat:>8} {toks:>14} {rep:>12}")
         print(f"  category agreement {s['category_agreement']} (single run); mean latency {s['latency_s_mean']} s")
         if ew:
-            print(f"  energy measured: idle {ew['idle_w']} W, load {ew['load_w']} W over {ew['calls']} calls "
-                  f"(telemetry updates idle/load {ew['telemetry_updates']}) -> {ew['wh_per_call']} Wh/call "
-                  f"+/- {ew['wh_per_call_standard_error']} (1 SE)")
+            rc = s["repeated_calls_on_examples"]
+            print(f"  repeated calls on the 4 examples: {rc['matching_frontier']}/{rc['calls']} match the frontier, "
+                  f"{rc['rejected_by_validator']} rejected by the validator")
+            print(f"  energy measured, whole laptop (upper bound): {ew['whole_laptop_wh_per_call']} +/- "
+                  f"{ew['whole_laptop_wh_standard_error']} Wh/call ({ew['load_w']} W, {ew['calls']} calls)")
+            print(f"  energy measured, above idle: {ew['above_idle_wh_per_call']} +/- {ew['above_idle_wh_standard_error']} Wh/call "
+                  f"-> {'conclusive' if ew['above_idle_conclusive'] else 'INCONCLUSIVE'} "
+                  f"(idle readings ranged {ew['idle_range_w'][0]}-{ew['idle_range_w'][1]} W)")
         else:
             print(f"  energy measured: none yet ({s['energy_measured_status']})")
         print(f"  energy estimate (cited M2 GPU 13.5 W x mean latency): {s['energy_wh_estimate_cited']} Wh/call")

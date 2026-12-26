@@ -22,7 +22,7 @@ Constraints:
 | Frontier API (Claude Sonnet 5.5) | Best quality; no local hardware | Code leaves the machine; per-token cost; needs a key and network; higher energy per query (larger model, data-centre overhead) |
 | **qwen2.5-coder:3b on Ollama (chosen)** | Code-specialised; ~1.9 GB 4-bit, fits in 8 GB next to the IDE; runs on localhost only; zero marginal cost | Lower quality on subtle cases; slower than an API on this laptop; `qwen-research` licence |
 | qwen2.5-coder:7b | Better quality; Apache-2.0 | ~4.7 GB at 4-bit: on 8 GB it competes with the OS, IDE and browser and risks swapping |
-| qwen2.5-coder:1.5b | Apache-2.0; half the size and about 45% faster (7.3 s vs 13.0 s per test) | Measured as weaker: 1/4 category agreement against 2/4, one of four answers rejected for length, and it repeated the injected shell command |
+| qwen2.5-coder:1.5b | Apache-2.0; half the size and about 45% faster (7.3 s vs 13.0 s per test) | Picks categories about as well as the 3B over repeated calls (46% each), but gave no good fixes, had a quarter of its answers on the examples rejected, and repeated the injected shell command |
 | Rules only (regex on `Thread.sleep`, `System.currentTimeMillis`, ...) | Deterministic, free | Brittle; cannot write the explanation or PR comment |
 
 ## Decision
@@ -38,6 +38,7 @@ Use **qwen2.5-coder:3b** (3.09B parameters, Q4_K_M, 32K context) served by **Oll
 
 - Triage works offline with no API key and no test code leaving the machine.
 - Quality is lower and that is accepted knowingly. On the four example tests the 3B model matched the frontier category on 2/4 and gave one good fix, with high confidence throughout. Its answers are drafts for a developer, not decisions. See the [measured comparison](../evidence/llm/EVIDENCE.md).
+- Energy is lower: at most 0.040 Wh per call measured for the whole laptop, against published estimates of 0.24 to 0.30 Wh for frontier assistants (not like for like).
 - The main gain is privacy. The API cost avoided is small (about $2.67 per 1,000 tests, estimated), so cost alone would not justify the lower quality.
 - If better accuracy is needed later, the first option to test is a larger local model on a machine with more memory, before returning to an API.
 - **Licence:** the 3B checkpoint is under the *Qwen Research License* (non-commercial research use), unlike the 1.5B/7B sizes (Apache-2.0). That is acceptable for this academic prototype. A commercial deployment should switch to `qwen2.5-coder:7b` (on a 16 GB machine) or `1.5b`: one flag (`--model`), no code change.
