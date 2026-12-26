@@ -33,15 +33,13 @@ def test_cached_triage_matches_schema():
         Triage.model_validate(triage_fields(entry))
 
 
-def test_local_triage_results_are_validated():
+@pytest.mark.parametrize("name", ["triage_local.json", "triage_local_1.5b.json"])
+def test_local_triage_results_are_validated(name):
     """Every 'ok' result passes the schema; anything else carries a review status, never a suggestion."""
-    path = OUT / "triage_local.json"
-    if not path.exists():
-        pytest.skip("no local triage results committed yet")
-    results = read("triage_local.json")
+    results = read(name)
     assert results["_meta"]["host"].startswith(("http://127.", "http://localhost"))
-    for name, entry in results.items():
-        if name.startswith("_"):
+    for test, entry in results.items():
+        if test.startswith("_"):
             continue
         if entry["status"] == "ok":
             Triage.model_validate(triage_fields(entry))

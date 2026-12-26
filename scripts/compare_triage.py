@@ -70,7 +70,8 @@ def summarise(local_path: Path, frontier: dict) -> dict:
             "status": r.get("status"),
             "local_category": r.get("category"),
             "frontier_category": frontier_cat,
-            "agree": (r.get("category") == frontier_cat) if frontier_cat and r.get("category") else None,
+            # a rejected or withheld answer gives the developer no category, so it counts as a miss
+            "agree": (r.get("category") == frontier_cat) if frontier_cat else None,
             "latency_s": r.get("latency_s"),
             "prompt_tokens": r.get("prompt_tokens"),
             "output_tokens": r.get("output_tokens"),
